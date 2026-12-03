@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分子速度箱｜溫度與平均分子動能</title>
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #5f6b7a;
+      --border: #dce3ec;
+      --blue: #2563eb;
+      --blue-light: #eaf2ff;
+      --orange: #e87524;
+      --orange-light: #fff0e5;
+      --green: #16845b;
+      --red: #c73b3b;
+      --warning: #fff7e6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family:
+        "Noto Sans TC",
+        "PingFang TC",
+        "Microsoft JhengHei",
+        Arial,
+        sans-serif;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: min(1100px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      margin-top: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .concept-tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .intro {
+      margin-bottom: 18px;
+    }
+
+    .key-message {
+      padding: 14px 16px;
+      border-left: 5px solid var(--blue);
+      background: var(--blue-light);
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+
+    .sim-card {
+      min-width: 0;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 300px;
+      overflow: hidden;
+      border: 3px solid #334155;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 20%, #ffffff 0, #f8fafc 55%, #edf2f7 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .box-label {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.9);
+      font-size: 0.85rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .temperature-badge {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      min-width: 82px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .controls {
+      margin-top: 18px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 95px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    label {
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 48px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .value-box {
+      text-align: center;
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: #f8fafc;
+    }
+
+    .temperature-scale {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.83rem;
+      margin: -4px 96px 0 122px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preset-row button {
+      min-height: 40px;
+      margin: 0;
+      padding: 7px 12px;
+      background: #eef2f7;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .preset-row button.hot {
+      background: var(--orange-light);
+      color: #a54d12;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.3rem;
+      margin-top: 3px;
+    }
+
+    .stat small {
+      color: var(--muted);
+    }
+
+    .prediction {
+      background: #fafcff;
+    }
+
+    .question {
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .choice {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .choice input {
+      margin-top: 5px;
+      transform: scale(1.2);
+    }
+
+    button {
+      min-height: 44px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 16px;
+      background: var(--blue);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #475569;
+    }
+
+    button:hover {
+      filter: brightness(0.96);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.3);
+      outline-offset: 2px;
+    }
+
+    .feedback {
+      min-height: 42px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: #e9f8f1;
+      color: #126545;
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: #fff0f0;
+      color: #a12d2d;
+    }
+
+    .dynamic-explain {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .big-conclusion {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--orange-light);
+      border-left: 5px solid var(--orange);
+      font-weight: 700;
+    }
+
+    .speed-bars {
+      margin-top: 16px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 45px;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 0.9rem;
+    }
+
+    .bar-bg {
+      height: 17px;
+      background: #e9eef5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: #64748b;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .compare {
+      margin-top: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .compare-box {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fafafa;
+    }
+
+    .compare-box h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .before {
+      border-top: 4px solid #64748b;
+    }
+
+    .after {
+      border-top: 4px solid var(--orange);
+    }
+
+    .warning {
+      margin-top: 18px;
+      background: var(--warning);
+      border-color: #f0d7a3;
+    }
+
+    .quiz {
+      margin-top: 18px;
+    }
+
+    .quiz-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-item:last-child {
+      border-bottom: 0;
+    }
+
+    .mini-feedback {
+      margin-top: 7px;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+
+    .correct-text {
+      color: var(--green);
+    }
+
+    .wrong-text {
+      color: var(--red);
+    }
+
+    .teacher-note {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border: 1px dashed #b9c3d0;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: #fafbfd;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .control-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .value-box {
+        width: 100%;
+      }
+
+      .temperature-scale {
+        margin: -2px 0 0;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .container {
+        width: min(100% - 16px, 1100px);
+        padding-top: 14px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 12px;
+      }
+
+      .canvas-wrap {
+        min-height: 250px;
+        aspect-ratio: 4 / 3;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .box-label {
+        max-width: 68%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bar-fill {
+        transition: none;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+  <main class="container">
+
+```
+<header>
+  <span class="concept-tag">Concept 1 · 5 分鐘前後比較</span>
+  <h1>分子速度箱</h1>
+  <p class="subtitle">
+    拖動溫度滑桿：溫度愈高，粒子的隨機運動整體愈快。
+  </p>
+</header>
+
+<section class="card intro">
+  <h2>先記住一句話</h2>
+
+  <div class="key-message">
+    <strong>溫度愈高 → 粒子的平均動能愈大。</strong>
+    <br>
+    但「平均」不代表全部粒子以相同速度移動。
+  </div>
+</section>
+
+<section class="grid">
+
+  <div class="card sim-card">
+    <h2>🔬 分子速度箱</h2>
+
+    <div class="canvas-wrap">
+      <canvas id="particleCanvas" aria-label="粒子隨機運動模擬"></canvas>
+
+      <div class="box-label">
+        留意：有些粒子快，有些粒子慢
+      </div>
+
+      <div class="temperature-badge">
+        <span id="canvasTemp">20</span> °C
+      </div>
+    </div>
+
+    <div class="controls">
+
+      <div class="control-row">
+        <label for="temperature">🌡️ 溫度</label>
+
+        <input
+          id="temperature"
+          type="range"
+          min="0"
+          max="100"
+          value="20"
+          step="1"
+          aria-label="溫度滑桿"
+        />
+
+        <div class="value-box">
+          <span id="tempValue">20</span> °C
+        </div>
+      </div>
+
+      <div class="temperature-scale">
+        <span>0°C 較冷</span>
+        <span>100°C 較熱</span>
+      </div>
+
+      <div class="preset-row">
+        <button type="button" data-temp="10">
+          ❄ 10°C
+        </button>
+
+        <button type="button" data-temp="20">
+          20°C
+        </button>
+
+        <button type="button" data-temp="50">
+          50°C
+        </button>
+
+        <button type="button" data-temp="80" class="hot">
+          🔥 80°C
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+
+      <div class="stat">
+        <small>整體平均速度</small>
+        <strong id="avgSpeed">—</strong>
+        <small>動畫相對值</small>
+      </div>
+
+      <div class="stat">
+        <small>最快粒子</small>
+        <strong id="maxSpeed">—</strong>
+        <small>動畫相對值</small>
+      </div>
+
+      <div class="stat">
+        <small>最慢粒子</small>
+        <strong id="minSpeed">—</strong>
+        <small>動畫相對值</small>
+      </div>
+
+    </div>
+
+    <div class="dynamic-explain" id="dynamicExplain" aria-live="polite"></div>
+
+    <div class="big-conclusion">
+      👀 不要只看一粒粒子。比較整群粒子的「整體快慢」。
+    </div>
+
+  </div>
+
+  <aside class="card prediction">
+    <h2>① 先預測</h2>
+
+    <div class="question">
+      如果由 20°C 升至 80°C，你認為會發生甚麼？
+    </div>
+
+    <div class="choice-list">
+
+      <label class="choice">
+        <input type="radio" name="prediction" value="same" />
+        <span>全部粒子變成相同速度。</span>
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="prediction" value="faster" />
+        <span>整體移動得更快，但仍然有些快、有些慢。</span>
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="prediction" value="nothing" />
+        <span>溫度不會影響粒子運動。</span>
+      </label>
+
+    </div>
+
+    <button id="predictionBtn" type="button">
+      提交預測
+    </button>
+
+    <div
+      id="predictionFeedback"
+      class="feedback"
+      aria-live="polite"
+    ></div>
+
+    <div class="speed-bars">
+      <h3>現在箱內的粒子</h3>
+
+      <div class="bar-row">
+        <span>較慢</span>
+
+        <div class="bar-bg">
+          <div class="bar-fill" id="slowBar"></div>
+        </div>
+
+        <span id="slowCount">0</span>
+      </div>
+
+      <div class="bar-row">
+        <span>中等</span>
+
+        <div class="bar-bg">
+          <div class="bar-fill" id="mediumBar"></div>
+        </div>
+
+        <span id="mediumCount">0</span>
+      </div>
+
+      <div class="bar-row">
+        <span>較快</span>
+
+        <div class="bar-bg">
+          <div class="bar-fill" id="fastBar"></div>
+        </div>
+
+        <span id="fastCount">0</span>
+      </div>
+
+    </div>
+
+    <button
+      id="pauseBtn"
+      class="secondary"
+      type="button"
+    >
+      ⏸ 暫停動畫
+    </button>
+
+  </aside>
+
+</section>
+
+<section class="card compare">
+  <h2>② Concept 1：前後比較</h2>
+
+  <div class="compare-grid">
+
+    <div class="compare-box before">
+      <h3>❓ 開始前</h3>
+      <p>
+        「溫度升高，是不是代表每粒分子都會以相同的高速移動？」
+      </p>
+    </div>
+
+    <div class="compare-box after">
+      <h3>💡 觀察後</h3>
+      <p>
+        <strong>不是。</strong>
+        溫度升高表示粒子的
+        <strong>平均動能增加</strong>。
+      </p>
+
+      <p>
+        所以整體而言粒子運動更快，
+        但個別粒子仍然可以有快有慢。
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<section class="card warning">
+  <h2>⚠ 常見錯誤</h2>
+
+  <p>
+    <strong>錯誤想法：</strong>
+    「同一溫度，所以所有粒子的速度都一樣。」
+  </p>
+
+  <p>
+    <strong>正確：</strong>
+    溫度反映大量粒子的<strong>平均動能</strong>。
+    個別粒子的速度仍然不同。
+  </p>
+
+  <p>
+    <strong>再留意：</strong>
+    0°C 並不代表粒子停止運動。
+    0°C 不是絕對零度。
+  </p>
+</section>
+
+<section class="card quiz">
+  <h2>③ 快速理解檢查</h2>
+
+  <div class="quiz-item">
+
+    <strong>Q1.</strong>
+    物質由 20°C 加熱至 80°C，最恰當的描述是：
+
+    <div class="choice-list">
+
+      <label class="choice">
+        <input type="radio" name="q1" value="a" />
+        所有粒子速度完全相同
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="q1" value="b" />
+        粒子的平均動能增加
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="q1" value="c" />
+        粒子停止碰撞
+      </label>
+
+    </div>
+
+    <button type="button" data-question="q1">
+      檢查 Q1
+    </button>
+
+    <div id="q1Feedback" class="mini-feedback"></div>
+
+  </div>
+
+  <div class="quiz-item">
+
+    <strong>Q2.</strong>
+    在同一個 50°C 的箱中，可不可以同時有較快和較慢的粒子？
+
+    <div class="choice-list">
+
+      <label class="choice">
+        <input type="radio" name="q2" value="yes" />
+        可以
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="q2" value="no" />
+        不可以
+      </label>
+
+    </div>
+
+    <button type="button" data-question="q2">
+      檢查 Q2
+    </button>
+
+    <div id="q2Feedback" class="mini-feedback"></div>
+
+  </div>
+
+</section>
+
+<div class="teacher-note">
+  <strong>教師備註：</strong>
+  本動畫為概念教學模型。為了讓 5 分鐘課堂示範的差異更容易觀察，
+  畫面中的速度變化已作視覺放大，並非實際分子速度比例。
+  學生操作先使用 °C 較直觀；嚴格來說，
+  分子平均動能與絕對溫度 Kelvin（K）有關。
+</div>
+```
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("particleCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const tempSlider = document.getElementById("temperature");
+      const tempValue = document.getElementById("tempValue");
+      const canvasTemp = document.getElementById("canvasTemp");
+
+      const avgSpeedEl = document.getElementById("avgSpeed");
+      const maxSpeedEl = document.getElementById("maxSpeed");
+      const minSpeedEl = document.getElementById("minSpeed");
+
+      const dynamicExplain =
+        document.getElementById("dynamicExplain");
+
+      const slowBar = document.getElementById("slowBar");
+      const mediumBar = document.getElementById("mediumBar");
+      const fastBar = document.getElementById("fastBar");
+
+      const slowCountEl =
+        document.getElementById("slowCount");
+
+      const mediumCountEl =
+        document.getElementById("mediumCount");
+
+      const fastCountEl =
+        document.getElementById("fastCount");
+
+      const predictionBtn =
+        document.getElementById("predictionBtn");
+
+      const predictionFeedback =
+        document.getElementById("predictionFeedback");
+
+      const pauseBtn =
+        document.getElementById("pauseBtn");
+
+      const PARTICLE_COUNT = 42;
+
+      const particles = [];
+
+      let cssWidth = 600;
+      let cssHeight = 340;
+
+      let currentTemperature =
+        Number(tempSlider.value);
+
+      let paused = false;
+      let animationId = null;
+
+      const reducedMotion =
+        window.matchMedia &&
+        window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+      function randomNormal() {
+        let u = 0;
+        let v = 0;
+
+        while (u === 0) {
+          u = Math.random();
+        }
+
+        while (v === 0) {
+          v = Math.random();
+        }
+
+        return (
+          Math.sqrt(-2 * Math.log(u)) *
+          Math.cos(2 * Math.PI * v)
+        );
+      }
+
+      /*
+        教學視覺化速度倍率：
+
+        0°C   約 0.65 倍
+        20°C  約 0.90 倍
+        50°C  約 1.28 倍
+        80°C  約 1.65 倍
+        100°C 約 1.90 倍
+
+        此倍率刻意放大畫面差異，
+        讓學生能快速觀察概念，
+        並非真實分子速度比例。
+      */
+      function visualTemperatureScale(tempC) {
+        return 0.65 + (tempC / 100) * 1.25;
+      }
+
+      function createParticle() {
+        const radius =
+          5.5 + Math.random() * 2.5;
+
+        const baseSpeed =
+          Math.max(
+            0.5,
+            1.35 + randomNormal() * 0.42
+          );
+
+        const angle =
+          Math.random() * Math.PI * 2;
+
+        return {
+          x:
+            radius +
+            Math.random() *
+              Math.max(
+                1,
+                cssWidth - radius * 2
+              ),
+
+          y:
+            radius +
+            Math.random() *
+              Math.max(
+                1,
+                cssHeight - radius * 2
+              ),
+
+          radius,
+          baseSpeed,
+          angle,
+          vx: 0,
+          vy: 0,
+          trail: []
+        };
+      }
+
+      function updateVelocity(particle) {
+        const speed =
+          particle.baseSpeed *
+          visualTemperatureScale(
+            currentTemperature
+          );
+
+        particle.vx =
+          Math.cos(particle.angle) * speed;
+
+        particle.vy =
+          Math.sin(particle.angle) * speed;
+      }
+
+      function initializeParticles() {
+        particles.length = 0;
+
+        for (
+          let i = 0;
+          i < PARTICLE_COUNT;
+          i++
+        ) {
+          const particle = createParticle();
+
+          updateVelocity(particle);
+
+          particles.push(particle);
+        }
+      }
+
+      function resizeCanvas() {
+        const rect =
+          canvas.getBoundingClientRect();
+
+        cssWidth =
+          Math.max(280, rect.width);
+
+        cssHeight =
+          Math.max(220, rect.height);
+
+        const dpr =
+          Math.min(
+            window.devicePixelRatio || 1,
+            2
+          );
+
+        canvas.width =
+          Math.round(cssWidth * dpr);
+
+        canvas.height =
+          Math.round(cssHeight * dpr);
+
+        ctx.setTransform(
+          dpr,
+          0,
+          0,
+          dpr,
+          0,
+          0
+        );
+
+        particles.forEach((p) => {
+          p.x =
+            Math.min(
+              Math.max(p.radius, p.x),
+              cssWidth - p.radius
+            );
+
+          p.y =
+            Math.min(
+              Math.max(p.radius, p.y),
+              cssHeight - p.radius
+            );
+        });
+      }
+
+      function particleSpeed(particle) {
+        return Math.sqrt(
+          particle.vx * particle.vx +
+          particle.vy * particle.vy
+        );
+      }
+
+      function getSpeedCategory(particle) {
+        const ratio =
+          particle.baseSpeed;
+
+        if (ratio < 1.12) {
+          return "slow";
+        }
+
+        if (ratio > 1.62) {
+          return "fast";
+        }
+
+        return "medium";
+      }
+
+      function drawTrail(particle) {
+        if (particle.trail.length < 2) {
+          return;
+        }
+
+        const category =
+          getSpeedCategory(particle);
+
+        let color =
+          "rgba(100,116,139,0.16)";
+
+        if (category === "slow") {
+          color =
+            "rgba(59,130,246,0.15)";
+        }
+
+        if (category === "fast") {
+          color =
+            "rgba(234,88,12,0.18)";
+        }
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+          particle.trail[0].x,
+          particle.trail[0].y
+        );
+
+        for (
+          let i = 1;
+          i < particle.trail.length;
+          i++
+        ) {
+          ctx.lineTo(
+            particle.trail[i].x,
+            particle.trail[i].y
+          );
+        }
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function drawParticle(particle) {
+        const category =
+          getSpeedCategory(particle);
+
+        let fill = "#64748b";
+
+        if (category === "slow") {
+          fill = "#3b82f6";
+        }
+
+        if (category === "fast") {
+          fill = "#e65f16";
+        }
+
+        ctx.beginPath();
+
+        ctx.arc(
+          particle.x,
+          particle.y,
+          particle.radius,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fillStyle = fill;
+        ctx.fill();
+
+        ctx.strokeStyle =
+          "rgba(20,30,45,0.28)";
+
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      function moveParticles() {
+        particles.forEach((particle) => {
+
+          particle.trail.push({
+            x: particle.x,
+            y: particle.y
+          });
+
+          const maxTrail =
+            currentTemperature >= 70
+              ? 8
+              : currentTemperature >= 40
+              ? 6
+              : 4;
+
+          if (
+            particle.trail.length >
+            maxTrail
+          ) {
+            particle.trail.shift();
+          }
+
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+
+          if (
+            particle.x - particle.radius <= 0 ||
+            particle.x + particle.radius >=
+              cssWidth
+          ) {
+            particle.vx *= -1;
+
+            particle.x =
+              Math.min(
+                Math.max(
+                  particle.radius,
+                  particle.x
+                ),
+                cssWidth - particle.radius
+              );
+          }
+
+          if (
+            particle.y - particle.radius <= 0 ||
+            particle.y + particle.radius >=
+              cssHeight
+          ) {
+            particle.vy *= -1;
+
+            particle.y =
+              Math.min(
+                Math.max(
+                  particle.radius,
+                  particle.y
+                ),
+                cssHeight - particle.radius
+              );
+          }
+
+          if (Math.random() < 0.012) {
+            const speed =
+              particleSpeed(particle);
+
+            particle.angle +=
+              (Math.random() - 0.5) * 1.4;
+
+            particle.vx =
+              Math.cos(particle.angle) *
+              speed;
+
+            particle.vy =
+              Math.sin(particle.angle) *
+              speed;
+          }
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(
+          0,
+          0,
+          cssWidth,
+          cssHeight
+        );
+
+        particles.forEach(drawTrail);
+        particles.forEach(drawParticle);
+      }
+
+      function updateStatistics() {
+        const speeds =
+          particles.map(particleSpeed);
+
+        const avg =
+          speeds.reduce(
+            (sum, speed) =>
+              sum + speed,
+            0
+          ) / speeds.length;
+
+        const min =
+          Math.min(...speeds);
+
+        const max =
+          Math.max(...speeds);
+
+        avgSpeedEl.textContent =
+          avg.toFixed(2);
+
+        minSpeedEl.textContent =
+          min.toFixed(2);
+
+        maxSpeedEl.textContent =
+          max.toFixed(2);
+
+        let slow = 0;
+        let medium = 0;
+        let fast = 0;
+
+        particles.forEach(
+          (particle) => {
+
+            const category =
+              getSpeedCategory(particle);
+
+            if (category === "slow") {
+              slow++;
+            } else if (
+              category === "fast"
+            ) {
+              fast++;
+            } else {
+              medium++;
+            }
+          }
+        );
+
+        slowCountEl.textContent =
+          slow;
+
+        mediumCountEl.textContent =
+          medium;
+
+        fastCountEl.textContent =
+          fast;
+
+        slowBar.style.width =
+          `${(slow / PARTICLE_COUNT) * 100}%`;
+
+        mediumBar.style.width =
+          `${(medium / PARTICLE_COUNT) * 100}%`;
+
+        fastBar.style.width =
+          `${(fast / PARTICLE_COUNT) * 100}%`;
+      }
+
+      function updateExplanation() {
+        const temp =
+          currentTemperature;
+
+        let description = "";
+
+        if (temp <= 20) {
+          description =
+            "溫度較低。你會見到整體粒子運動較慢，但仍然有些粒子比其他粒子快。";
+        } else if (temp < 60) {
+          description =
+            "溫度正在升高。整群粒子的平均運動變快，但速度仍然不是全部相同。";
+        } else {
+          description =
+            "溫度較高。整體隨機運動明顯加快，表示粒子的平均動能較大。";
+        }
+
+        dynamicExplain.innerHTML = `
+          <strong>現在：${temp}°C</strong>
+          <br>
+          ${description}
+          <br><br>
+          關鍵字：
+          <strong>平均動能</strong>。
+          請留意箱內仍然有快粒子和慢粒子。
+        `;
+      }
+
+      function applyTemperature() {
+        currentTemperature =
+          Number(tempSlider.value);
+
+        if (
+          !Number.isFinite(
+            currentTemperature
+          )
+        ) {
+          currentTemperature = 20;
+        }
+
+        currentTemperature =
+          Math.min(
+            100,
+            Math.max(
+              0,
+              currentTemperature
+            )
+          );
+
+        tempSlider.value =
+          currentTemperature;
+
+        tempValue.textContent =
+          currentTemperature;
+
+        canvasTemp.textContent =
+          currentTemperature;
+
+        particles.forEach(
+          (particle) => {
+            updateVelocity(particle);
+            particle.trail = [];
+          }
+        );
+
+        updateStatistics();
+        updateExplanation();
+        draw();
+      }
+
+      function animate() {
+        if (
+          !paused &&
+          !reducedMotion
+        ) {
+          moveParticles();
+          draw();
+        }
+
+        animationId =
+          requestAnimationFrame(
+            animate
+          );
+      }
+
+      tempSlider.addEventListener(
+        "input",
+        applyTemperature
+      );
+
+      document
+        .querySelectorAll(
+          "[data-temp]"
+        )
+        .forEach((button) => {
+
+          button.addEventListener(
+            "click",
+            () => {
+              tempSlider.value =
+                button.dataset.temp;
+
+              applyTemperature();
+            }
+          );
+
+        });
+
+      predictionBtn.addEventListener(
+        "click",
+        () => {
+
+          const selected =
+            document.querySelector(
+              'input[name="prediction"]:checked'
+            );
+
+          if (!selected) {
+            predictionFeedback.className =
+              "feedback wrong";
+
+            predictionFeedback.textContent =
+              "請先選擇你的預測。";
+
+            return;
+          }
+
+          if (
+            selected.value ===
+            "faster"
+          ) {
+            predictionFeedback.className =
+              "feedback correct";
+
+            predictionFeedback.innerHTML =
+              "✓ 正確！現在先按 20°C，再按 80°C，比較兩次動畫。留意：整體更快，但不是全部粒子同速。";
+          } else {
+            predictionFeedback.className =
+              "feedback wrong";
+
+            predictionFeedback.innerHTML =
+              "再試一次。重點不是某一粒粒子，而是整群粒子的平均運動。按 20°C 和 80°C 比較看看。";
+          }
+        }
+      );
+
+      pauseBtn.addEventListener(
+        "click",
+        () => {
+
+          paused = !paused;
+
+          pauseBtn.textContent =
+            paused
+              ? "▶ 繼續動畫"
+              : "⏸ 暫停動畫";
+
+          if (
+            paused ||
+            reducedMotion
+          ) {
+            draw();
+          }
+        }
+      );
+
+      document
+        .querySelectorAll(
+          "[data-question]"
+        )
+        .forEach((button) => {
+
+          button.addEventListener(
+            "click",
+            () => {
+
+              const question =
+                button.dataset.question;
+
+              const selected =
+                document.querySelector(
+                  `input[name="${question}"]:checked`
+                );
+
+              const feedback =
+                document.getElementById(
+                  `${question}Feedback`
+                );
+
+              if (!selected) {
+                feedback.className =
+                  "mini-feedback wrong-text";
+
+                feedback.textContent =
+                  "請先選擇答案。";
+
+                return;
+              }
+
+              if (
+                question === "q1"
+              ) {
+                if (
+                  selected.value === "b"
+                ) {
+                  feedback.className =
+                    "mini-feedback correct-text";
+
+                  feedback.textContent =
+                    "✓ 正確。溫度升高，粒子的平均動能增加。";
+                } else {
+                  feedback.className =
+                    "mini-feedback wrong-text";
+
+                  feedback.textContent =
+                    "✗ 留意「平均」這個字。升溫並不表示全部粒子變成同一速度。";
+                }
+              }
+
+              if (
+                question === "q2"
+              ) {
+                if (
+                  selected.value ===
+                  "yes"
+                ) {
+                  feedback.className =
+                    "mini-feedback correct-text";
+
+                  feedback.textContent =
+                    "✓ 正確。同一溫度下，個別粒子的速度仍然可以不同。";
+                } else {
+                  feedback.className =
+                    "mini-feedback wrong-text";
+
+                  feedback.textContent =
+                    "✗ 同一溫度只表示整群粒子的平均狀態，不代表每粒粒子同速。";
+                }
+              }
+            }
+          );
+
+        });
+
+      window.addEventListener(
+        "resize",
+        () => {
+          resizeCanvas();
+          draw();
+        }
+      );
+
+      resizeCanvas();
+      initializeParticles();
+      applyTemperature();
+
+      if (reducedMotion) {
+
+        paused = true;
+
+        pauseBtn.textContent =
+          "靜態模式";
+
+        pauseBtn.disabled = true;
+
+        pauseBtn.title =
+          "裝置設定為減少動態效果，因此使用靜態模式。";
+
+        draw();
+
+      } else {
+        animate();
+      }
+
+      window.addEventListener(
+        "pagehide",
+        () => {
+
+          if (
+            animationId !== null
+          ) {
+            cancelAnimationFrame(
+              animationId
+            );
+          }
+
+        }
+      );
+
+    })();
+  </script>
+
+</body>
+</html>

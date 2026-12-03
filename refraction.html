@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雙輪車與光線折射｜中四物理</title>
+<style>
+:root{
+  --blue:#2563eb;--navy:#14243c;--teal:#0d9488;
+  --bg:#f1f5f9;--line:#d9e2ed;--muted:#526278;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--navy);
+  font-family:system-ui,"Noto Sans TC",sans-serif;
+  line-height:1.65;
+}
+main{max-width:1150px;margin:auto;padding:20px}
+header{
+  background:linear-gradient(120deg,#12335e,#155f84);
+  color:white;padding:26px;border-radius:18px;
+  margin-bottom:18px;
+}
+h1{font-size:clamp(23px,3vw,34px);margin:0 0 8px}
+h2{font-size:20px;margin:0 0 14px}
+h3{font-size:16px;margin:10px 0}
+p{margin:8px 0}
+.card{
+  background:white;border:1px solid var(--line);
+  border-radius:15px;padding:20px;margin-bottom:16px;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.control{background:#f8fafc;border-radius:12px;padding:14px}
+label{font-weight:650;display:block}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{
+  padding:9px;width:100%;border:1px solid #cbd5e1;
+  border-radius:8px;background:white;font-size:15px;
+}
+button{
+  border:0;border-radius:9px;padding:11px 16px;
+  background:var(--blue);color:white;font-size:15px;
+  font-weight:650;cursor:pointer;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#475569}
+button.green{background:#0f766e}
+.buttons{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.canvaswrap{width:100%;overflow:hidden}
+canvas{
+  display:block;width:100%;height:auto;
+  background:#fff;border-radius:10px;
+}
+.value{font-size:23px;font-weight:750;color:#1d4ed8}
+.readings{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:10px;margin:14px 0;
+}
+.reading{
+  background:#f1f5f9;border-radius:10px;padding:12px;
+}
+.small{font-size:13px;color:var(--muted)}
+.note{
+  background:#eff6ff;border-left:4px solid var(--blue);
+  border-radius:8px;padding:13px;margin-top:12px;
+}
+.warning{
+  background:#fff7ed;border-left:4px solid #ea580c;
+  border-radius:8px;padding:13px;
+}
+.option{
+  display:block;font-weight:400;margin:7px 0;
+  padding:8px;background:#f8fafc;border-radius:7px;
+}
+.option input{margin-right:8px}
+.feedback{font-weight:600;margin-top:8px;min-height:24px}
+.good{color:#047857}.bad{color:#b45309}
+.progress{
+  height:8px;background:#e2e8f0;border-radius:10px;
+  overflow:hidden;margin-top:10px;
+}
+#progressBar{height:100%;width:0;background:#14b8a6}
+.legend{display:flex;flex-wrap:wrap;gap:15px;font-size:13px}
+.dot{
+  display:inline-block;width:11px;height:11px;
+  border-radius:50%;margin-right:5px;
+}
+footer{text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:750px){
+ main{padding:10px}
+ .grid,.controls{grid-template-columns:1fr}
+ .readings{grid-template-columns:1fr 1fr}
+ .card{padding:14px}
+ header{padding:19px}
+ .value{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>HKDSE PHYSICS · 中四物理</div>
+  <h1>🚗 雙輪車如何幫助我們理解光的折射？</h1>
+  <p>先觀察車輪跨越分界面時的轉向，再探究光線的折射方向。</p>
+</header>
+
+<section class="card">
+<h2>🎯 今日學習目標</h2>
+<p>完成活動後，你應該能夠：</p>
+<ol>
+<li>解釋雙輪車跨越快、慢速區域時為何轉向。</li>
+<li>預測光線進入不同介質時的折射方向。</li>
+<li>正確辨認入射角、折射角及法線。</li>
+<li>利用折射率及 Snell's Law 分析折射現象。</li>
+</ol>
+<div class="note">
+<strong>核心概念：</strong>
+光速降低時，折射光線向法線偏折；
+光速增加時，折射光線背離法線偏折。
+垂直入射時，光線不改變方向。
+</div>
+</section>
+
+<section class="card">
+<h2>① Predict｜先作預測</h2>
+<p>
+一輛雙輪車斜向右方前進，左輪先進入較慢的區域。
+你認為車頭會如何轉向？
+</p>
+<label class="option">
+<input type="radio" name="prediction" value="A">
+A. 向右轉
+</label>
+<label class="option">
+<input type="radio" name="prediction" value="B">
+B. 向左轉
+</label>
+<label class="option">
+<input type="radio" name="prediction" value="C">
+C. 維持原來方向
+</label>
+<button id="predictBtn">提交預測</button>
+<div id="predictionResult" class="feedback" aria-live="polite"></div>
+<p class="small">提交預測後便可以開始模擬。</p>
+</section>
+
+<section class="card">
+<h2>② Experiment｜設定實驗</h2>
+<div class="controls">
+<div class="control">
+<label for="angle">
+入射角 θ₁ / °
+</label>
+<div class="value"><span id="angleVal">35</span>°</div>
+<input id="angle" type="range" min="0" max="65" step="1" value="35">
+</div>
+<div class="control">
+<label for="medium1">第一介質</label>
+<select id="medium1">
+<option value="1">空氣（n = 1.00）</option>
+<option value="1.33">水（n = 1.33）</option>
+<option value="1.5">玻璃（n = 1.50）</option>
+</select>
+<p class="small">折射率 n₁</p>
+</div>
+<div class="control">
+<label for="medium2">第二介質</label>
+<select id="medium2">
+<option value="1.5">玻璃（n = 1.50）</option>
+<option value="1">空氣（n = 1.00）</option>
+<option value="1.33">水（n = 1.33）</option>
+</select>
+<p class="small">折射率 n₂</p>
+</div>
+</div>
+<div class="buttons">
+<button id="startBtn" disabled>▶ 開始模擬</button>
+<button id="pauseBtn" class="secondary">⏸ 暫停</button>
+<button id="stepBtn" class="green">單步觀察</button>
+<button id="resetBtn" class="secondary">↺ 全部重設</button>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="status" class="small" aria-live="polite">
+請先提交預測。
+</p>
+</section>
+
+<section class="card">
+<h2>③ Observe｜雙模型對照觀察</h2>
+<div class="canvaswrap">
+<canvas id="scene" width="1000" height="440"
+ aria-label="左邊為雙輪車模型，右邊為光線折射圖">
+</canvas>
+</div>
+<div class="legend">
+<span><i class="dot" style="background:#60a5fa"></i>第一介質</span>
+<span><i class="dot" style="background:#99f6e4"></i>第二介質</span>
+<span><i class="dot" style="background:#f97316"></i>車輪</span>
+<span><i class="dot" style="background:#fbbf24"></i>光線</span>
+</div>
+<p class="small">
+左圖：俯視雙輪車。兩輪可以因接觸不同區域而具有不同速度。<br>
+右圖：光線在介質分界面的入射、折射或全內反射。虛線代表法線。
+</p>
+</section>
+
+<section class="card">
+<h2>④ Measure｜即時測量</h2>
+<div class="readings">
+<div class="reading">
+<div class="small">入射角 θ₁ / °</div>
+<div class="value" id="rAngle1">35°</div>
+</div>
+<div class="reading">
+<div class="small">折射角 θ₂ / °</div>
+<div class="value" id="rAngle2">22.5°</div>
+</div>
+<div class="reading">
+<div class="small">第一介質光速 v₁ / m s⁻¹</div>
+<div class="value" id="rSpeed1">3.00 × 10⁸</div>
+</div>
+<div class="reading">
+<div class="small">第二介質光速 v₂ / m s⁻¹</div>
+<div class="value" id="rSpeed2">2.00 × 10⁸</div>
+</div>
+</div>
+<div class="grid">
+<div class="control">
+<h3>左輪速度 uL / 像素 s⁻¹</h3>
+<div class="value" id="leftSpeed">—</div>
+</div>
+<div class="control">
+<h3>右輪速度 uR / 像素 s⁻¹</h3>
+<div class="value" id="rightSpeed">—</div>
+</div>
+</div>
+<div class="note" id="formula"></div>
+<p class="small">
+車輪速度為模擬畫面中的速度，不代表真實車速；
+光速則以 m s⁻¹ 表示。兩者不可直接比較數值。
+</p>
+</section>
+
+<section class="card">
+<h2>⑤ Explain｜如何解釋觀察結果？</h2>
+<div id="explanation" class="note" aria-live="polite"></div>
+<h3>實驗變量</h3>
+<p><strong>自變量：</strong>入射角 θ₁、介質折射率 n₁ 和 n₂。</p>
+<p><strong>應變量：</strong>光線的折射角 θ₂ 及折射方向。</p>
+<p><strong>控制條件：</strong>介質分界面為平面，各介質均勻。</p>
+<div class="warning">
+<strong>⚠ 常見錯誤及模型限制</strong>
+<p>
+入射角與折射角均由法線開始量度，而不是由分界面量度。
+</p>
+<p>
+雙輪車只是幫助理解「一側先改變速度而產生轉向」。
+真正的光不是由兩個車輪組成；雙輪車的最終轉角
+不一定等於 Snell's Law 所計算的折射角。
+</p>
+<p>
+本模型假設兩種介質均勻、各向同性，分界面平直，
+並以理想化方式處理車輪速度。
+雙輪車模型不能解釋全內反射。
+</p>
+</div>
+</section>
+
+<section class="card">
+<h2>⑥ Check Your Understanding｜小挑戰</h2>
+<div id="quiz"></div>
+<button id="checkQuiz">檢查答案</button>
+<div id="quizResult" class="feedback" aria-live="polite"></div>
+</section>
+
+<footer>
+中四物理 · Refraction · Interactive Learning
+</footer>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const canvas = $("scene");
+const ctx = canvas.getContext("2d");
+
+const DEG = Math.PI / 180;
+const W = 1000, H = 440;
+const boundary = 225;
+const wheelBase = 64;
+const simulationDuration = 6;
+
+let elapsed = 0;
+let running = false;
+let lastTime = null;
+let predictionSubmitted = false;
+let car, trail;
+
+const questions = [
+ {
+  q:"光由空氣斜射入玻璃，通常會怎樣？",
+  options:[
+   "A. 背離法線偏折",
+   "B. 向法線偏折",
+   "C. 一定發生全內反射"
+  ],
+  correct:1,
+  why:"玻璃的折射率較高，光速較低，因此折射角較小。"
+ },
+ {
+  q:"如果光線垂直射入另一種介質，方向會如何？",
+  options:[
+   "A. 保持原來方向",
+   "B. 一定向左偏折",
+   "C. 一定向右偏折"
+  ],
+  correct:0,
+  why:"入射角為 0°，按 Snell's Law，折射角亦為 0°。"
+ },
+ {
+  q:"光由玻璃射向空氣，入射角為 50°，可能發生甚麼？",
+  options:[
+   "A. 一定向法線偏折",
+   "B. 全內反射",
+   "C. 折射角必然是 0°"
+  ],
+  correct:1,
+  why:"玻璃至空氣的臨界角約為 41.8°，50° 已超過臨界角。"
+ }
+];
+
+function settings(){
+ return {
+  angle:+$("angle").value,
+  n1:+$("medium1").value,
+  n2:+$("medium2").value
+ };
+}
+
+function calculate(s){
+ const theta1=s.angle*DEG;
+ const x=s.n1*Math.sin(theta1)/s.n2;
+ const tir=x>1+1e-10;
+ const theta2=tir?null:Math.asin(Math.min(1,x));
+ return {tir,theta1,theta2};
+}
+
+function wheelPositions(){
+ const dx=Math.cos(car.theta)*wheelBase/2;
+ const dy=-Math.sin(car.theta)*wheelBase/2;
+ return {
+  L:{x:car.x-dx,y:car.y-dy},
+  R:{x:car.x+dx,y:car.y+dy}
+ };
+}
+
+function wheelSpeed(y,s){
+ const n=y>=boundary?s.n2:s.n1;
+ return 120/n;
+}
+
+function currentWheelSpeeds(){
+ const s=settings();
+ const p=wheelPositions();
+ return {
+  L:wheelSpeed(p.L.y,s),
+  R:wheelSpeed(p.R.y,s)
+ };
+}
+
+function initializeCar(){
+ const theta=settings().angle*DEG;
+ car={
+  x:220-155*Math.sin(theta),
+  y:boundary-155*Math.cos(theta),
+  theta
+ };
+ trail=[{x:car.x,y:car.y}];
+}
+
+function resetMotion(){
+ running=false;
+ elapsed=0;
+ lastTime=null;
+ initializeCar();
+ $("progressBar").style.width="0%";
+ draw();
+ updateReadings();
+}
+
+function advance(dt){
+ const s=settings();
+ const steps=Math.ceil(dt/0.008);
+ const h=dt/steps;
+
+ for(let i=0;i<steps;i++){
+  const speeds=currentWheelSpeeds();
+  const v=(speeds.L+speeds.R)/2;
+  const omega=(speeds.L-speeds.R)/wheelBase;
+  const midTheta=car.theta+omega*h/2;
+
+  car.x+=v*Math.sin(midTheta)*h;
+  car.y+=v*Math.cos(midTheta)*h;
+  car.theta+=omega*h;
+
+  trail.push({x:car.x,y:car.y});
+ }
+
+ if(trail.length>1700){
+  trail=trail.filter((_,i)=>i%2===0);
+ }
+ elapsed=Math.min(simulationDuration,elapsed+dt);
+ $("progressBar").style.width=
+  (elapsed/simulationDuration*100)+"%";
+ updateReadings();
+
+ if(elapsed>=simulationDuration){
+  running=false;
+  $("status").textContent="模擬完成。可調整參數重新比較。";
+ }
+}
+
+function line(x1,y1,x2,y2,color,width=2,dash=[]){
+ ctx.beginPath();
+ ctx.setLineDash(dash);
+ ctx.moveTo(x1,y1);
+ ctx.lineTo(x2,y2);
+ ctx.strokeStyle=color;
+ ctx.lineWidth=width;
+ ctx.stroke();
+ ctx.setLineDash([]);
+}
+
+function text(t,x,y,color="#334155",size=14,align="left"){
+ ctx.font=`${size}px system-ui`;
+ ctx.fillStyle=color;
+ ctx.textAlign=align;
+ ctx.fillText(t,x,y);
+}
+
+function arrow(x1,y1,x2,y2,color,width=4){
+ line(x1,y1,x2,y2,color,width);
+ const a=Math.atan2(y2-y1,x2-x1);
+ const sz=11;
+ ctx.beginPath();
+ ctx.moveTo(x2,y2);
+ ctx.lineTo(x2-sz*Math.cos(a-.48),y2-sz*Math.sin(a-.48));
+ ctx.lineTo(x2-sz*Math.cos(a+.48),y2-sz*Math.sin(a+.48));
+ ctx.closePath();
+ ctx.fillStyle=color;
+ ctx.fill();
+}
+
+function panelBackground(x,title){
+ ctx.save();
+ ctx.translate(x,0);
+
+ ctx.fillStyle="#f8fbff";
+ ctx.fillRect(0,0,485,boundary);
+ ctx.fillStyle="#e0f5ef";
+ ctx.fillRect(0,boundary,485,H-boundary);
+
+ line(0,boundary,485,boundary,"#0f766e",2);
+ text(title,18,31,"#172554",19);
+ text("介質 1",15,74,"#475569",14);
+ text("介質 2",15,254,"#0f766e",14);
+ ctx.restore();
+}
+
+function drawCar(){
+ ctx.save();
+ ctx.translate(0,0);
+
+ // 車輛行走路徑
+ ctx.beginPath();
+ trail.forEach((p,i)=>{
+  if(i===0)ctx.moveTo(p.x,p.y);
+  else ctx.lineTo(p.x,p.y);
+ });
+ ctx.strokeStyle="#2563eb";
+ ctx.lineWidth=3;
+ ctx.stroke();
+
+ const p=wheelPositions();
+
+ // 車軸
+ line(p.L.x,p.L.y,p.R.x,p.R.y,"#334155",7);
+
+ // 車身
+ ctx.save();
+ ctx.translate(car.x,car.y);
+ ctx.rotate(-car.theta);
+
+ ctx.fillStyle="#2563eb";
+ ctx.strokeStyle="#1e40af";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.roundRect(-19,-29,38,58,9);
+ ctx.fill();
+ ctx.stroke();
+
+ // 車頭朝下
+ ctx.fillStyle="#bfdbfe";
+ ctx.fillRect(-13,3,26,16);
+ arrow(0,-12,0,22,"#ffffff",2);
+ ctx.restore();
+
+ // 車輪：按實際所在介質上色
+ for(const [key,wp] of Object.entries(p)){
+  ctx.save();
+  ctx.translate(wp.x,wp.y);
+  ctx.rotate(-car.theta);
+  ctx.fillStyle=wp.y>=boundary?"#ea580c":"#172554";
+  ctx.fillRect(-9,-17,18,34);
+  ctx.strokeStyle="white";
+  ctx.lineWidth=2;
+  ctx.strokeRect(-9,-17,18,34);
+  ctx.restore();
+
+  text(key,wp.x,wp.y-23,"#172554",13,"center");
+ }
+
+ line(220,100,220,365,"#64748b",1,[6,6]);
+ text("法線",227,116,"#64748b",13);
+ ctx.restore();
+}
+
+function drawRay(){
+ const s=settings();
+ const r=calculate(s);
+ const ox=742, oy=boundary;
+
+ // 法線
+ line(ox,62,ox,407,"#64748b",1.5,[7,6]);
+
+ // 入射光線
+ const length=175;
+ const sx=ox-length*Math.sin(r.theta1);
+ const sy=oy-length*Math.cos(r.theta1);
+ arrow(sx,sy,ox,oy,"#d97706",4);
+
+ // 折射或反射
+ let ex,ey;
+ if(r.tir){
+  ex=ox+length*Math.sin(r.theta1);
+  ey=oy-length*Math.cos(r.theta1);
+ }else{
+  ex=ox+length*Math.sin(r.theta2);
+  ey=oy+length*Math.cos(r.theta2);
+ }
+ arrow(ox,oy,ex,ey,r.tir?"#dc2626":"#d97706",4);
+
+ // 繪畫光線上的移動點
+ if(elapsed>0){
+  const progress=elapsed/simulationDuration;
+  let px,py;
+  if(progress<0.45){
+   const t=progress/.45;
+   px=sx+(ox-sx)*t;
+   py=sy+(oy-sy)*t;
+  }else{
+   const t=Math.min(1,(progress-.45)/.55);
+   px=ox+(ex-ox)*t;
+   py=oy+(ey-oy)*t;
+  }
+  ctx.beginPath();
+  ctx.arc(px,py,7,0,2*Math.PI);
+  ctx.fillStyle="#f59e0b";
+  ctx.fill();
+  ctx.strokeStyle="#fff";
+  ctx.lineWidth=2;
+  ctx.stroke();
+ }
+
+ // 角度標籤
+ text("θ₁ = "+s.angle+"°",ox-112,oy-35,"#92400e",16);
+ if(r.tir){
+  text("全內反射",790,oy-66,"#b91c1c",17);
+  text("反射角 = "+s.angle+"°",780,oy-40,"#b91c1c",13);
+ }else{
+  const a=(r.theta2/DEG).toFixed(1);
+  text("θ₂ = "+a+"°",ox+35,oy+63,"#92400e",16);
+ }
+
+ text("法線",ox+9,90,"#64748b",13);
+ ctx.beginPath();
+ ctx.arc(ox,oy,5,0,Math.PI*2);
+ ctx.fillStyle="#334155";
+ ctx.fill();
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ panelBackground(0,"雙輪車模型");
+ panelBackground(515,"光線折射模型");
+
+ drawCar();
+ drawRay();
+
+ line(500,15,500,425,"#cbd5e1",2);
+}
+
+function updateReadings(){
+ const s=settings();
+ const r=calculate(s);
+
+ $("angleVal").textContent=s.angle;
+ $("rAngle1").textContent=s.angle+"°";
+ $("rAngle2").textContent=r.tir?"無折射光線":
+  (r.theta2/DEG).toFixed(1)+"°";
+
+ $("rSpeed1").textContent=
+  (3/s.n1).toFixed(2)+" × 10⁸";
+ $("rSpeed2").textContent=
+  (3/s.n2).toFixed(2)+" × 10⁸";
+
+ const speeds=currentWheelSpeeds();
+ $("leftSpeed").textContent=speeds.L.toFixed(1);
+ $("rightSpeed").textContent=speeds.R.toFixed(1);
+
+ if(r.tir){
+  const critical=Math.asin(s.n2/s.n1)/DEG;
+  $("formula").innerHTML=
+   "<strong>Snell's Law</strong><br>"+
+   "n₁ sin θ₁ = n₂ sin θ₂<br>"+
+   "sin θ₂ = "+(s.n1*Math.sin(r.theta1)/s.n2).toFixed(3)+
+   "（大於 1，沒有實數折射角）<br>"+
+   "臨界角 θc = "+critical.toFixed(1)+"°";
+ }else{
+  $("formula").innerHTML=
+   "<strong>Snell's Law</strong><br>"+
+   "n₁ sin θ₁ = n₂ sin θ₂<br>"+
+   "sin θ₂ = ("+s.n1.toFixed(2)+
+   " / "+s.n2.toFixed(2)+") × sin "+
+   s.angle+"°<br>"+
+   "θ₂ = "+(r.theta2/DEG).toFixed(1)+"°";
+ }
+
+ let explanation="";
+ if(s.angle===0){
+  explanation=
+   "光線沿法線垂直入射，兩側同時進入新介質，"+
+   "雙輪車不會因左右輪速度差而轉向。"+
+   "光速可以改變，但光線方向不會改變。";
+ }else if(r.tir){
+  explanation=
+   "光從折射率較高的介質進入折射率較低的介質。"+
+   "入射角已超過臨界角，因此發生全內反射，"+
+   "而不是繼續折射。雙輪車不能模擬這個現象。";
+ }else if(s.n2>s.n1){
+  explanation=
+   "第二介質的折射率較高，光速較低。"+
+   "雙輪車斜向進入慢速區時，先進入的一側先減速，"+
+   "使車頭朝該側轉向。類似地，光線向法線偏折，"+
+   "所以折射角小於入射角。";
+ }else if(s.n2<s.n1){
+  explanation=
+   "第二介質的折射率較低，光速較高。"+
+   "先進入新區域的一側先加速，車頭朝另一側轉向。"+
+   "光線背離法線偏折，所以折射角大於入射角。";
+ }else{
+  explanation=
+   "兩種介質的折射率相同，光速不變。"+
+   "車輪跨越分界面時不會有速度差，"+
+   "光線也不會發生方向改變。";
+ }
+ $("explanation").textContent=explanation;
+}
+
+function updateSettings(){
+ resetMotion();
+ $("status").textContent=predictionSubmitted?
+  "參數已更新，按「開始模擬」觀察。":
+  "請先提交預測。";
+}
+
+function frame(timestamp){
+ if(lastTime===null)lastTime=timestamp;
+ const dt=Math.min((timestamp-lastTime)/1000,.05);
+ lastTime=timestamp;
+
+ if(running){
+  advance(dt);
+  draw();
+ }
+ requestAnimationFrame(frame);
+}
+
+$("startBtn").addEventListener("click",()=>{
+ if(!predictionSubmitted)return;
+ if(elapsed>=simulationDuration)resetMotion();
+ running=true;
+ $("status").textContent="模擬進行中：觀察哪個車輪先改變速度。";
+});
+
+$("pauseBtn").addEventListener("click",()=>{
+ running=false;
+ $("status").textContent="模擬已暫停。";
+});
+
+$("stepBtn").addEventListener("click",()=>{
+ if(!predictionSubmitted){
+  $("status").textContent="請先提交預測。";
+  return;
+ }
+ running=false;
+ if(elapsed>=simulationDuration)resetMotion();
+ advance(.15);
+ draw();
+ $("status").textContent="已向前推進 0.15 s。";
+});
+
+$("predictBtn").addEventListener("click",()=>{
+ const selected=document.querySelector(
+  'input[name="prediction"]:checked'
+ );
+ if(!selected){
+  $("predictionResult").textContent="請先選擇一個答案。";
+  return;
+ }
+ predictionSubmitted=true;
+ $("startBtn").disabled=false;
+ const correct=selected.value==="B";
+ $("predictionResult").className=
+  "feedback "+(correct?"good":"bad");
+ $("predictionResult").textContent=correct?
+  "預測正確！左輪先減速，小車向左轉。":
+  "已記錄你的預測。觀察左輪先減速時，車頭會向哪邊轉。";
+ $("status").textContent="可以開始模擬。";
+});
+
+for(const id of ["angle","medium1","medium2"]){
+ $(id).addEventListener("input",updateSettings);
+}
+
+$("resetBtn").addEventListener("click",()=>{
+ $("angle").value=35;
+ $("medium1").value="1";
+ $("medium2").value="1.5";
+ document.querySelectorAll(
+  'input[name="prediction"],input[name^="quiz"]'
+ ).forEach(el=>el.checked=false);
+ predictionSubmitted=false;
+ $("startBtn").disabled=true;
+ $("predictionResult").textContent="";
+ $("quizResult").textContent="";
+ $("status").textContent="已重設，請先提交預測。";
+ resetMotion();
+});
+
+function buildQuiz(){
+ const parent=$("quiz");
+ questions.forEach((item,i)=>{
+  const box=document.createElement("div");
+  box.className="control";
+  box.style.marginBottom="12px";
+
+  const heading=document.createElement("h3");
+  heading.textContent=(i+1)+". "+item.q;
+  box.appendChild(heading);
+
+  item.options.forEach((option,j)=>{
+   const label=document.createElement("label");
+   label.className="option";
+
+   const input=document.createElement("input");
+   input.type="radio";
+   input.name="quiz"+i;
+   input.value=j;
+
+   label.appendChild(input);
+   label.appendChild(document.createTextNode(option));
+   box.appendChild(label);
+  });
+
+  const result=document.createElement("p");
+  result.id="feedback"+i;
+  result.className="feedback";
+  box.appendChild(result);
+  parent.appendChild(box);
+ });
+}
+
+$("checkQuiz").addEventListener("click",()=>{
+ let score=0;
+ questions.forEach((q,i)=>{
+  const selected=document.querySelector(
+   'input[name="quiz'+i+'"]:checked'
+  );
+  const result=$("feedback"+i);
+
+  if(!selected){
+   result.textContent="尚未作答。";
+   result.className="feedback bad";
+   return;
+  }
+
+  const correct=Number(selected.value)===q.correct;
+  if(correct)score++;
+
+  result.className="feedback "+(correct?"good":"bad");
+  result.textContent=
+   (correct?"✓ 正確。":"✗ 未正確。")+
+   " "+q.why;
+ });
+ $("quizResult").textContent=
+  "你的得分："+score+" / "+questions.length;
+});
+
+// 初始化
+buildQuiz();
+initializeCar();
+updateReadings();
+draw();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
