@@ -134,7 +134,7 @@ th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--pan
           </div>
         </div>
       </div>
-      <svg id="bench" class="bench-graphic" viewBox="0 0 960 394" role="group" aria-labelledby="svgTitle" aria-describedby="svgHelp">
+      <svg id="bench" class="bench-graphic" viewBox="0 -40 960 464" role="group" aria-labelledby="svgTitle" aria-describedby="svgHelp">
         <title id="svgTitle" data-t="bench"></title><desc id="svgHelp" data-t="dragHelp"></desc>
         <defs>
           <linearGradient id="metal" x2="1" y2="0"><stop stop-color="#394c62"/><stop offset=".37" stop-color="#bcc8d5"/><stop offset=".61" stop-color="#71889e"/><stop offset="1" stop-color="#25384e"/></linearGradient>
@@ -146,7 +146,7 @@ th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--pan
           <radialGradient id="light"><stop stop-color="#ffd58a" stop-opacity=".44"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
           <radialGradient id="workLight" cx=".48" cy=".64" r=".72"><stop stop-color="#4f80a5" stop-opacity=".17"/><stop offset="1" stop-color="#162031" stop-opacity="0"/></radialGradient>
           <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" class="grid-line" opacity=".48"/></pattern>
-          <clipPath id="opticsClip"><rect x="40" y="32" width="880" height="257"/></clipPath>
+          <clipPath id="opticsClip"><rect x="40" y="-8" width="880" height="327"/></clipPath>
           <clipPath id="screenClip"><rect x="12" y="12" width="276" height="150" rx="5"/></clipPath>
           <filter id="soften" x="-140%" y="-140%" width="380%" height="380%"><feGaussianBlur id="blur" stdDeviation="0"/></filter>
           <g id="candleArt">
@@ -157,33 +157,35 @@ th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--pan
             <path d="M0-41Q-4-43 0-48Q4-43 0-41Z" fill="#fff1a6"/>
           </g>
           <g id="stand">
-            <rect x="-5" y="0" width="10" height="75" rx="2" fill="url(#metal)"/>
-            <path d="M-3 8V67" stroke="#dce6ed" opacity=".47"/>
-            <rect x="-17" y="70" width="34" height="12" rx="3" fill="#536b83" stroke="#8197ae"/>
-            <rect x="-25" y="80" width="50" height="10" rx="3" fill="url(#rail)" stroke="#50657b"/>
-            <circle cy="76" r="3" fill="#b2bfcd"/>
+            <rect x="-5" y="0" width="10" height="105" rx="2" fill="url(#metal)"/>
+            <path d="M-3 8V97" stroke="#dce6ed" opacity=".47"/>
+            <rect x="-17" y="100" width="34" height="12" rx="3" fill="#536b83" stroke="#8197ae"/>
+            <rect x="-25" y="110" width="50" height="10" rx="3" fill="url(#rail)" stroke="#50657b"/>
+            <circle cy="106" r="3" fill="#b2bfcd"/>
           </g>
         </defs>
-        <rect x="39" y="29" width="882" height="262" rx="12" fill="url(#workLight)"/>
-        <rect x="39" y="29" width="882" height="262" rx="12" fill="url(#grid)" class="grid-line" stroke-width="1"/>
+        <rect x="39" y="-11" width="882" height="332" rx="12" fill="url(#workLight)"/>
+        <rect x="39" y="-11" width="882" height="332" rx="12" fill="url(#grid)" class="grid-line" stroke-width="1"/>
         <path d="M40 198H920" id="axis" class="axis" stroke-dasharray="6 5"/>
         <g id="focusMarks"></g>
         <g id="rays" clip-path="url(#opticsClip)"></g>
         <g id="imageArrow" clip-path="url(#opticsClip)"></g>
-        <path d="M26 295H934L951 309H9Z" fill="#4c6077" stroke="#8a9bb0"/>
-        <path d="M9 309H951V353H9Z" fill="url(#rail)" stroke="#4c6077"/>
-        <path d="M22 316H938M22 345H938" stroke="#7b90a7" opacity=".44"/>
-        <path d="M44 353H103V361H44ZM857 353H916V361H857Z" fill="#425a72"/>
-        <g id="ruler"></g>
+        <g transform="translate(0 30)">
+          <path d="M26 295H934L951 309H9Z" fill="#4c6077" stroke="#8a9bb0"/>
+          <path d="M9 309H951V353H9Z" fill="url(#rail)" stroke="#4c6077"/>
+          <path d="M22 316H938M22 345H938" stroke="#7b90a7" opacity=".44"/>
+          <path d="M44 353H103V361H44ZM857 353H916V361H857Z" fill="#425a72"/>
+          <g id="ruler"></g>
+        </g>
         <g id="object" class="instrument" tabindex="0" role="slider" aria-orientation="horizontal">
-          <rect class="focus-outline" x="-27" y="87" width="54" height="214" rx="8" fill="none"/>
+          <rect class="focus-outline" x="-27" y="87" width="54" height="244" rx="8" fill="none"/>
           <use class="lab-detail" href="#stand" y="208"/>
           <path class="lab-detail" d="M-5 197H5V210H-5Z" fill="url(#metal)"/>
           <ellipse class="lab-detail" cy="199" rx="13" ry="3" fill="url(#metal)"/>
           <circle id="halo" class="lab-detail" r="33" fill="url(#light)"/>
           <use id="objectArt" class="lab-detail" href="#candleArt"/>
           <g id="objectArrow"></g>
-          <rect class="hit" x="-25" y="82" width="50" height="222"/>
+          <rect class="hit" x="-25" y="82" width="50" height="252"/>
         </g>
         <g id="lens" role="img" data-a="lensFixed">
           <use class="lab-detail" href="#stand" y="208"/>
@@ -193,15 +195,15 @@ th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--pan
           <g id="lensSymbol"></g>
         </g>
         <g id="screen" class="instrument" tabindex="0" role="slider" aria-orientation="horizontal">
-          <rect class="focus-outline" x="-25" y="103" width="50" height="199" rx="8" fill="none"/>
+          <rect class="focus-outline" x="-25" y="103" width="50" height="229" rx="8" fill="none"/>
           <use class="lab-detail" href="#stand" y="208"/>
           <path class="lab-detail" d="M-6 117L16 110V261L-6 270Z" fill="url(#paper)" stroke="#a5b3c0" stroke-width="2"/>
           <path class="lab-detail" d="M16 110L23 114V264L16 261Z" fill="#64778a" stroke="#8598a8"/>
           <path class="lab-detail" d="M-6 117V270M-2 120V264" stroke="#f6f1dc" stroke-opacity=".64"/>
           <path id="screenSymbol" d="M0 112V278" stroke="var(--violet)" stroke-width="3"/>
-          <rect class="hit" x="-22" y="100" width="51" height="205"/>
+          <rect class="hit" x="-22" y="100" width="51" height="235"/>
         </g>
-        <g id="benchLabels" pointer-events="none"></g>
+        <g id="benchLabels" transform="translate(0 -40)" pointer-events="none"></g>
       </svg>
       <div class="quick-focus">
         <label for="quickScreen" data-t="quickFocus"></label>
@@ -566,8 +568,11 @@ function drawReadings(result, u, f, d) {
   $("m").textContent = fmt(result.m, 2);
   const magnitude = Math.abs(result.m);
   const size = Math.abs(magnitude - 1) < 1e-8 ? "same" : magnitude < 1 ? "smaller" : "larger";
+  const plot = $("opticsClip").firstElementChild;
+  const top = plot.y.baseVal.value;
+  const bottom = top + plot.height.baseVal.value;
   const outOfView = result.v !== null && (LENS_POSITION + result.v < 0 || LENS_POSITION + result.v > 160 ||
-    yAt(result.height) < 32 || yAt(result.height) > 289);
+    yAt(result.height) < top || yAt(result.height) > bottom);
   $("imageType").textContent = t(result.type) + (result.m === null ? "" : " · " + t(size)) +
     (outOfView && state.view === "trace" ? " · " + t("outOfView") : "");
   const status = result.focused ? "focused" : result.type === "virtual" ? "virtualScreen" :
