@@ -185,14 +185,12 @@ th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--pan
           <g id="objectArrow"></g>
           <rect class="hit" x="-25" y="82" width="50" height="222"/>
         </g>
-        <g id="lens" class="instrument" tabindex="0" role="slider" aria-orientation="horizontal">
-          <rect class="focus-outline" x="-28" y="99" width="56" height="203" rx="8" fill="none"/>
+        <g id="lens" role="img" data-a="lensFixed">
           <use class="lab-detail" href="#stand" y="208"/>
           <path class="lab-detail" d="M-12 232Q0 245 12 232L8 250H-8Z" fill="url(#metal)" stroke="#8aa0b4"/>
           <path id="glassShape" class="lab-detail" fill="url(#glass)" stroke="#83d6f4" stroke-width="2"/>
           <path id="glassShine" class="lab-detail" fill="none" stroke="#dcf7ff" stroke-opacity=".66" stroke-width="1.7"/>
           <g id="lensSymbol"></g>
-          <rect class="hit" x="-26" y="96" width="52" height="209"/>
         </g>
         <g id="screen" class="instrument" tabindex="0" role="slider" aria-orientation="horizontal">
           <rect class="focus-outline" x="-25" y="103" width="50" height="199" rx="8" fill="none"/>
@@ -212,6 +210,7 @@ th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--pan
       </div>
       <div class="bench-caption">
         <span data-t="dragHelp"></span>
+        <span data-t="fixedSetup"></span>
         <div id="rayKey" class="ray-key" hidden>
           <span class="keyline object-color" data-t="parallel"></span>
           <span class="keyline lens-color" data-t="centre"></span>
@@ -351,11 +350,12 @@ const L = {
   fullUnavailable:["目前瀏覽器無法進入全螢幕，可繼續用投影模式。","Full screen is unavailable. Projection mode still works."],
   bench:["光具座","Optical bench"], lensType:["透鏡類型","Lens type"], convex:["凸透鏡","Convex"], concave:["凹透鏡","Concave"],
   view:["實驗視圖","Experiment view"], lab:["仿真實驗","Lab view"], trace:["光線追跡","Ray tracing"],
-  dragHelp:["拖動器材，或按方向鍵微調。刻度以 cm 顯示。","Drag an instrument or use arrow keys to adjust. Scale in cm."],
+  dragHelp:["拖動蠟燭或光屏，也可用方向鍵微調。","Drag the candle or screen, or adjust with the arrow keys."],
+  fixedSetup:["透鏡固定。焦距大小和物高都是 10 cm。","Fixed lens. Focal length magnitude and object height are both 10 cm."],
   parallel:["平行入射光線","Parallel ray"], centre:["光心光線","Centre ray"], focalRay:["焦點光線","Focal ray"], backward:["反向延長線","Back extensions"],
   monitor:["光屏近景","Screen close-up"], approx:["失焦示意","Defocus approximation"], settings:["器材設定","Instrument settings"], reset:["重設器材","Reset instruments"],
   object:["蠟燭","Candle"], lens:["透鏡","Lens"], screen:["光屏","Screen"], objectPos:["蠟燭位置 xₒ","Candle position xₒ"],
-  lensPos:["透鏡位置 xₗ","Lens position xₗ"], screenPos:["光屏位置 xₛ","Screen position xₛ"], focalSize:["焦距大小 |f|","Focal length |f|"], height:["物高 hₒ","Object height hₒ"],
+  lensFixed:["固定透鏡","Fixed lens"], screenPos:["光屏位置 xₛ","Screen position xₛ"],
   u:["物距 u","Object distance u"], v:["預測像距 v","Predicted distance v"], f:["焦距 f","Focal length f"], m:["放大率 m","Magnification m"],
   preset:["示範設定","Preset"], custom:["自選設定","Custom"], beyond:["凸透鏡 · u > 2f","Convex · u > 2f"], double:["凸透鏡 · u = 2f","Convex · u = 2f"],
   between:["凸透鏡 · f < u < 2f","Convex · f < u < 2f"], atF:["凸透鏡 · u = f","Convex · u = f"], inside:["凸透鏡 · u < f","Convex · u < f"],
@@ -368,7 +368,7 @@ const L = {
   smaller:["縮小","Diminished"], same:["等大","Same size"], larger:["放大","Magnified"], outOfView:["圖中看不到完整的像","Image extends beyond the diagram"],
   guide:["學習指引","Learning guide"], observe:["觀察","Observe"], explore:["探索","Explore"], explain:["解釋","Explain"], experiment:["實驗","Experiment"], challenge:["挑戰","Challenge"],
   observeText:["移動紫色光屏，觀察倒立的燭焰何時最清晰。試試把光屏移過清晰位置，再移回來。","Move the violet screen and watch when the inverted candle becomes sharpest. Pass through the sharp position, then move back."],
-  exploreText:["固定焦距和透鏡位置，只改變蠟燭位置。把蠟燭移過 2F 和 F，對比像的大小、方向，以及能否在光屏上對焦。","Keep the lens and focal length fixed. Move the candle past 2F and F and compare image size, orientation and whether the screen can focus it."],
+  exploreText:["移動蠟燭，看看它在 2F、F 和兩者之間時，像有甚麼變化。再試試能否用光屏找到清晰像。","Move the candle to 2F, F and a point between them. See how the image changes and try focusing it on the screen."],
   explainText:["光線由左至右。u 是正的，凸透鏡 f > 0，凹透鏡 f < 0。實像 v > 0，虛像 v < 0。m 的負號代表倒立。","Light travels left to right. u is positive, f > 0 for convex and f < 0 for concave. A real image has v > 0 and a virtual image v < 0. Negative m means inverted."],
   explainFocal:["物件在焦點時，出射光線互相平行，有限像距和放大率並不適用。","With the object at the focus, emerging rays are parallel. Finite image distance and magnification do not apply."],
   experiment1:["選凸透鏡並固定焦距。改變蠟燭位置，保持物距大於焦距。","Select a convex lens and keep its focal length fixed. Change the candle position, keeping the object distance larger than the focal length."],
@@ -399,19 +399,16 @@ const L = {
 
 const $ = (id) => document.getElementById(id);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const initial = { object: 26, lens: 68, screen: 120, f: 20, height: 10, kind: "convex", view: "lab" };
+const LENS_POSITION = 68;
+const FOCAL_LENGTH = 10;
+const OBJECT_HEIGHT = 10;
+const initial = { object: LENS_POSITION - 2 * FOCAL_LENGTH, screen: LENS_POSITION + 3 * FOCAL_LENGTH, kind: "convex", view: "lab" };
 const state = { ...initial };
-const limits = {
-  object: () => [0, state.lens - 5],
-  lens: () => [Math.max(25, state.object + 5), Math.min(110, state.screen - 5)],
-  screen: () => [state.lens + 5, 160],
-  f: () => [10, 30],
-  height: () => [4, 14]
-};
-const controls = { object:"objectPos", lens:"lensPos", screen:"screenPos", f:"focalSize", height:"height" };
+const controls = { object:"objectPos", screen:"screenPos" };
+const limits = { object:[0, LENS_POSITION - 5], screen:[LENS_POSITION + 5, 160] };
 const step = .1;
-const bounds = (key) => limits[key]().map((value) => Math.round(value * 10) / 10);
-const presets = { beyond:[60,"convex"], double:[40,"convex"], between:[30,"convex"], atF:[20,"convex"], inside:[10,"convex"], concavePreset:[40,"concave"] };
+const bounds = (key) => limits[key];
+const presets = { beyond:[3,"convex"], double:[2,"convex"], between:[1.5,"convex"], atF:[1,"convex"], inside:[.5,"convex"], concavePreset:[2,"concave"] };
 const challenges = [
   { key:"q0", options:["smaller","same","larger"], correct:1, preset:"double", answer:"a0" },
   { key:"q1", options:["yes","no"], correct:1, preset:"inside", answer:"a1" },
@@ -432,8 +429,8 @@ let fullscreenError = false;
 const t = (key) => L[key][language];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const fmt = (n, digits = 1) => n === null ? "—" : (Math.abs(n) < .5 * 10 ** -digits ? 0 : n).toFixed(digits);
-const signedF = () => state.kind === "convex" ? state.f : -state.f;
-const distances = () => ({ u: state.lens - state.object, d: state.screen - state.lens, f: signedF() });
+const signedF = () => state.kind === "convex" ? FOCAL_LENGTH : -FOCAL_LENGTH;
+const distances = () => ({ u: LENS_POSITION - state.object, d: state.screen - LENS_POSITION, f: signedF() });
 const metric = (n) => n === null ? "—" : fmt(n) + " cm";
 const signedMetric = (n) => n === null ? "—" : (n > 0 ? "+" : "") + metric(n);
 
@@ -448,8 +445,8 @@ function setValue(key, value) {
 function setPreset(name) {
   currentPreset = name;
   if (name !== "custom") {
-    const [u, kind] = presets[name];
-    Object.assign(state, { ...initial, object: initial.lens - u, kind, view: state.view });
+    const [multiple, kind] = presets[name];
+    Object.assign(state, { ...initial, object: LENS_POSITION - multiple * FOCAL_LENGTH, kind, view: state.view });
   }
   render();
 }
@@ -472,9 +469,9 @@ function drawRuler() {
 }
 
 function drawFoci() {
-  const distance = state.f;
+  const distance = FOCAL_LENGTH;
   $("focusMarks").innerHTML = [-2,-1,1,2].map((factor) => {
-    const x = xAt(state.lens + factor * distance);
+    const x = xAt(LENS_POSITION + factor * distance);
     if (x < 40 || x > 920) return "";
     const label = Math.abs(factor) === 2 ? "2F" : "F";
     return svgLine(x, AXIS_Y - 6, x, AXIS_Y + 7, 'stroke="var(--cyan)" stroke-width="1.6"') +
@@ -494,24 +491,24 @@ function rayArrow(x, y, slope, color) {
 }
 
 function drawRays(result, u, f) {
-  const lx = xAt(state.lens);
+  const lx = xAt(LENS_POSITION);
   const ox = xAt(state.object);
   const colors = { parallel:"var(--amber)", centre:"var(--cyan)", focalRay:"var(--violet)" };
-  $("rays").innerHTML = model.rays(u, f, state.height).map((ray) => {
+  $("rays").innerHTML = model.rays(u, f, OBJECT_HEIGHT).map((ray) => {
     const color = colors[ray.key];
     const planeY = yAt(ray.atLens);
-    const outEnd = yAt(ray.atLens + ray.outgoing * (160 - state.lens));
-    const coming = svgLine(ox, yAt(state.height), lx, planeY, `class="ray" stroke="${color}"`);
+    const outEnd = yAt(ray.atLens + ray.outgoing * (160 - LENS_POSITION));
+    const coming = svgLine(ox, yAt(OBJECT_HEIGHT), lx, planeY, `class="ray" stroke="${color}"`);
     const leaving = svgLine(lx, planeY, 920, outEnd, `class="ray" stroke="${color}"`);
-    const aimed = rayArrow((ox + lx) / 2, (yAt(state.height) + planeY) / 2, ray.incoming, color) +
+    const aimed = rayArrow((ox + lx) / 2, (yAt(OBJECT_HEIGHT) + planeY) / 2, ray.incoming, color) +
       rayArrow(lx + (920 - lx) * .25, planeY + (outEnd - planeY) * .25, ray.outgoing, color);
     const extend = result.type === "virtual" && $("showBack").checked
-      ? svgLine(lx, planeY, xAt(Math.max(0, state.lens + result.v)), yAt(ray.atLens + ray.outgoing * Math.max(-state.lens, result.v)), `class="extension" stroke="${color}"`)
+      ? svgLine(lx, planeY, xAt(Math.max(0, LENS_POSITION + result.v)), yAt(ray.atLens + ray.outgoing * Math.max(-LENS_POSITION, result.v)), `class="extension" stroke="${color}"`)
       : "";
     return coming + leaving + extend + aimed;
   }).join("");
-  $("imageArrow").innerHTML = result.v !== null && xAt(state.lens + result.v) >= 40 && xAt(state.lens + result.v) <= 920
-    ? arrow(xAt(state.lens + result.v), AXIS_Y, yAt(result.height), "var(--green)", result.type === "virtual") : "";
+  $("imageArrow").innerHTML = result.v !== null && xAt(LENS_POSITION + result.v) >= 40 && xAt(LENS_POSITION + result.v) <= 920
+    ? arrow(xAt(LENS_POSITION + result.v), AXIS_Y, yAt(result.height), "var(--green)", result.type === "virtual") : "";
 }
 
 function drawBench(result, u, f) {
@@ -526,33 +523,35 @@ function drawBench(result, u, f) {
   $("showBack").disabled = !trace;
   $("rays").style.display = $("imageArrow").style.display = trace ? "" : "none";
   $("screenSymbol").style.display = trace ? "" : "none";
-  $("objectArrow").innerHTML = trace ? arrow(0, AXIS_Y, yAt(state.height), "var(--amber)") : "";
+  $("objectArrow").innerHTML = trace ? arrow(0, AXIS_Y, yAt(OBJECT_HEIGHT), "var(--amber)") : "";
   $("lensSymbol").innerHTML = trace
     ? svgLine(0, 118, 0, 278, 'stroke="var(--cyan)" stroke-width="2.8"') +
       `<path d="${convex ? "M-6 127L0 118L6 127M-6 269L0 278L6 269" : "M-6 119L0 128L6 119M-6 277L0 268L6 277"}" fill="none" stroke="var(--cyan)" stroke-width="2.4"/>` : "";
   if (trace) drawRays(result, u, f);
   $("glassShape").setAttribute("d", convex ? "M0 121C28 143 28 253 0 275C-28 253-28 143 0 121Z" : "M-17 121H17C4 158 4 238 17 275H-17C-4 238-4 158-17 121Z");
   $("glassShine").setAttribute("d", convex ? "M-4 131C-17 150-20 200-12 237" : "M-12 125C-2 160-2 236-11 268");
-  $("halo").setAttribute("cy", yAt(state.height));
-  $("objectArt").setAttribute("transform", `translate(0 ${AXIS_Y}) scale(1 ${state.height / 10})`);
+  $("halo").setAttribute("cy", yAt(OBJECT_HEIGHT));
+  $("objectArt").setAttribute("transform", `translate(0 ${AXIS_Y})`);
   const positions = ["object","lens","screen"];
   const colors = ["var(--amber)","var(--cyan)","var(--violet)"];
   // Stagger close equipment labels without changing their attachment points.
   const labelY = [23, 23, 23];
-  if (state.lens - state.object < 26 || state.screen - state.lens < 26) labelY[1] = 52;
+  if (LENS_POSITION - state.object < 26 || state.screen - LENS_POSITION < 26) labelY[1] = 52;
   if (state.screen - state.object < 26) labelY[2] = 79;
   $("benchLabels").innerHTML = positions.map((key, i) => {
-    const x = xAt(state[key]);
+    const x = xAt(key === "lens" ? LENS_POSITION : state[key]);
     const labelX = clamp(x, 77, 883);
     const y = labelY[i];
     const instrument = $(key);
-    const [min, max] = bounds(key);
     instrument.setAttribute("transform", `translate(${x})`);
-    instrument.setAttribute("aria-label", t(controls[key]));
-    instrument.setAttribute("aria-valuemin", min);
-    instrument.setAttribute("aria-valuemax", max);
-    instrument.setAttribute("aria-valuenow", state[key]);
-    instrument.setAttribute("aria-valuetext", metric(state[key]));
+    if (key !== "lens") {
+      const [min, max] = bounds(key);
+      instrument.setAttribute("aria-label", t(controls[key]));
+      instrument.setAttribute("aria-valuemin", min);
+      instrument.setAttribute("aria-valuemax", max);
+      instrument.setAttribute("aria-valuenow", state[key]);
+      instrument.setAttribute("aria-valuetext", metric(state[key]));
+    }
     return svgLine(labelX, y + 5, x, y + 14, `stroke="${colors[i]}" opacity=".7"`) +
       svgText(labelX, y, t(key), `class="bench-label" text-anchor="middle" fill="${colors[i]}" font-weight="750" font-size="16"`);
   }).join("");
@@ -567,12 +566,12 @@ function drawReadings(result, u, f, d) {
   $("m").textContent = fmt(result.m, 2);
   const magnitude = Math.abs(result.m);
   const size = Math.abs(magnitude - 1) < 1e-8 ? "same" : magnitude < 1 ? "smaller" : "larger";
-  const outOfView = result.v !== null && (state.lens + result.v < 0 || state.lens + result.v > 160 ||
+  const outOfView = result.v !== null && (LENS_POSITION + result.v < 0 || LENS_POSITION + result.v > 160 ||
     yAt(result.height) < 32 || yAt(result.height) > 289);
   $("imageType").textContent = t(result.type) + (result.m === null ? "" : " · " + t(size)) +
     (outOfView && state.view === "trace" ? " · " + t("outOfView") : "");
   const status = result.focused ? "focused" : result.type === "virtual" ? "virtualScreen" :
-    result.type === "infinity" ? "parallelScreen" : state.lens + result.v > 160 ? "focusOutside" : "blurred";
+    result.type === "infinity" ? "parallelScreen" : LENS_POSITION + result.v > 160 ? "focusOutside" : "blurred";
   $("screenStatus").classList.toggle("good", result.focused);
   const message = t(status);
   if ($("screenMessage").textContent !== message) $("screenMessage").textContent = message;
@@ -628,7 +627,7 @@ function syncControls() {
   quickScreen.max = max;
   quickScreen.value = state.screen;
   quickScreen.setAttribute("aria-valuetext", metric(state.screen));
-  $("quickValue").textContent = metric(state.screen - state.lens);
+  $("quickValue").textContent = metric(state.screen - LENS_POSITION);
 }
 
 function renderGuide(result, u, f) {
@@ -688,7 +687,7 @@ function drawChallenge() {
 
 function render() {
   const { u, d, f } = distances();
-  const result = model.screen(u, f, state.height, d);
+  const result = model.screen(u, f, OBJECT_HEIGHT, d);
   syncControls();
   drawBench(result, u, f);
   drawReadings(result, u, f, d);
@@ -771,7 +770,7 @@ function bindInstruments() {
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(bench.getScreenCTM().inverse());
     return (point.x - 40) / SCALE;
   };
-  const keys = ["object","lens","screen"];
+  const keys = Object.keys(controls);
   function sizeTargets() {
     const width = Math.max(50, 44 / Math.max(bench.clientWidth / 960, .01));
     for (const key of keys) {
@@ -785,6 +784,8 @@ function bindInstruments() {
   bench.addEventListener("pointerdown", (event) => {
     if (drag || event.button !== 0 || !event.target.closest(".instrument")) return;
     const at = position(event);
+    // Expanded touch targets can overlap the centre of the fixed lens.
+    if (Math.abs(at - LENS_POSITION) < 3) return;
     const key = keys.reduce((nearest, candidate) =>
       Math.abs(at - state[candidate]) < Math.abs(at - state[nearest]) ? candidate : nearest);
     drag = { key, pointer: event.pointerId, offset: at - state[key] };
@@ -814,8 +815,8 @@ function bindInstruments() {
 function bindNotebook() {
   $("record").addEventListener("click", () => {
     const { u, d, f } = distances();
-    const result = model.screen(u, f, state.height, d);
-    const row = { id:nextRecordId++, f, u, h:state.height, v:result.v, measured:result.focused ? d : null, d, m:result.m, type:result.type };
+    const result = model.screen(u, f, OBJECT_HEIGHT, d);
+    const row = { id:nextRecordId++, f, u, h:OBJECT_HEIGHT, v:result.v, measured:result.focused ? d : null, d, m:result.m, type:result.type };
     records.push(row);
     graphFocus = String(f);
     renderData();
