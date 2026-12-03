@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>凸透鏡與凹透鏡虛擬光學實驗室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23151d30'/%3E%3Cpath d='M16 4Q29 16 16 28Q3 16 16 4Z' fill='%23427794' stroke='%237dd3fc' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--surface:#101827;--border:#2c3c54;--text:#f1f5f9;--muted:#a6b5c9;--cyan:#7dd3fc;--violet:#c4b5fd;--green:#6ee7b7;--amber:#fcd477;--bench:#111d2e;--grid:#26364c;--ink:#d1e2f5;--axis:#7b93ad;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif}
+body.projection{color-scheme:light;--bg:#eef3fa;--panel:#fff;--surface:#f1f5fa;--border:#9aacc1;--text:#17243b;--muted:#405575;--cyan:#006383;--violet:#5b369f;--green:#00664a;--amber:#855000;--bench:#e7eff9;--grid:#c0cfe0;--ink:#203552;--axis:#506784;font-size:17px}
+button,input,select{font:inherit}
+button,select,input[type=number]{min-height:44px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:.48rem .75rem}
+button{cursor:pointer;font-weight:650}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){border-color:var(--cyan)}
+button[aria-pressed=true],.primary{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.projection button[aria-pressed=true],.projection .primary{color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+a{color:var(--cyan)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.35rem,2.5vw,2.15rem);line-height:1.2;letter-spacing:-.025em}
+h2{font-size:1.12rem}
+h3{font-size:1rem}
+small,.muted{color:var(--muted)}
+.wrap{max-width:1580px;margin:auto;padding:0 clamp(14px,3.1vw,54px)}
+.top{border-bottom:1px solid var(--border);background:var(--surface)}
+.top .wrap,.title,.toolbar,.lineup,.section-head,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top .wrap{min-height:64px;justify-content:space-between;padding-block:7px}
+.home{font-weight:750;text-decoration:none;display:inline-flex;align-items:center;gap:9px;min-height:44px}
+.brand{width:29px;height:29px;border:1px solid var(--cyan);border-radius:8px;display:grid;place-items:center}
+main.wrap{padding-block:24px 38px}
+.title{justify-content:space-between;margin-bottom:16px}
+.level{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:.12em;margin-bottom:4px}
+.subtitle{color:var(--muted);margin-top:5px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,29%);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);min-width:0}
+.bench{overflow:hidden}
+.toolbar{padding:11px 13px;border-bottom:1px solid var(--border);justify-content:space-between}
+.segment{display:inline-flex;gap:3px;background:var(--surface);padding:3px;border:1px solid var(--border);border-radius:12px;max-width:100%}
+.segment button{border-color:transparent}
+.bench-graphic{display:block;width:100%;background:var(--bench)}
+.bench-graphic text,.chart text{font-family:inherit}
+.grid-line{stroke:var(--grid)}.axis{stroke:var(--axis)}
+.instrument{cursor:grab;touch-action:none;outline:none}
+.instrument:active{cursor:grabbing}
+.instrument:focus-visible .focus-outline{stroke:var(--cyan);stroke-width:2;stroke-dasharray:6 4;fill:none}
+.hit{fill:transparent}
+.ray,.extension{fill:none;stroke-width:1.8;vector-effect:non-scaling-stroke}
+.extension{stroke-dasharray:6 5;opacity:.75}
+.bench-caption{padding:9px 14px;color:var(--muted);font-size:.83em;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--border)}
+.ray-key{display:flex;gap:12px;flex-wrap:wrap}
+.keyline::before{content:"";display:inline-block;width:14px;border-top:2px solid currentColor;margin-inline-end:5px;vertical-align:middle}
+.keyline.dashed::before{border-top-style:dashed}
+.observations{padding:14px;display:grid;gap:12px}
+.section-head{justify-content:space-between}
+.readout{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.readout>div{padding:6px 8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;min-width:0}
+.readout dt{color:var(--muted);font-size:.78em}
+.readout dd{font-weight:750;font-size:clamp(1.05rem,1.65vw,1.49rem);line-height:1.35;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.unit{font-size:.66em;font-weight:650;white-space:nowrap}
+.quick-focus{display:grid;grid-template-columns:auto minmax(65px,1fr) auto;align-items:center;gap:9px;border-top:1px solid var(--border);padding:3px 14px;color:var(--violet)}
+.quick-focus input{min-width:0;min-height:44px;accent-color:var(--violet);margin:0}
+.quick-focus output{font-size:.85em;font-variant-numeric:tabular-nums;min-width:6ch;text-align:end}
+.object-color{color:var(--amber)}.image-color{color:var(--green)}.lens-color{color:var(--cyan)}.screen-color{color:var(--violet)}
+.monitor{display:block;width:100%;max-height:190px;border-radius:10px;background:#172335}
+.screen-status{border-inline-start:3px solid var(--violet);padding-inline-start:8px;font-size:.88em}
+.screen-status.good{border-color:var(--green)}
+.screen-status strong{display:block}
+#imageType{font-weight:700}
+.work-controls{margin-top:14px;padding:13px}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.control label{display:block;font-weight:650;font-size:.86em}
+.control div{display:flex;align-items:center;gap:5px}
+.control input[type=number]{width:80px;max-width:75%;font-variant-numeric:tabular-nums}
+.control input[type=range]{width:100%;min-height:32px;accent-color:var(--cyan);margin:1px 0 0}
+.detailbar{margin-top:10px;justify-content:space-between}
+.detailbar label{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--cyan)}
+.study{margin-top:14px;padding:13px;display:grid;gap:9px}
+.study p,.study li{max-width:87ch}
+.study fieldset{border:0;padding:0;margin:7px 0 0}
+.study fieldset label{display:flex;align-items:center;min-height:44px;gap:7px}
+.study ol{margin:0;padding-inline-start:1.5rem}
+.equation{padding:9px 12px;border-radius:8px;background:var(--surface);font-variant-numeric:tabular-nums}
+.notebook{margin-top:14px;padding:14px}
+summary{cursor:pointer;font-weight:750;min-height:44px;align-content:center}
+.notebook-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:10px}
+.table-scroll{overflow:auto;max-height:330px}
+table{border-collapse:collapse;text-align:start;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--border);text-align:start;white-space:nowrap}
+th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--panel)}
+.chart{display:block;width:100%;background:var(--surface);border-radius:8px;margin-top:8px;color:var(--text)}
+.chart-tools{align-items:end}.chart-tools label{display:grid;gap:3px}
+.note{margin-top:12px;font-size:.86em;color:var(--muted)}
+.projection .secondary{display:none}
+.projection .readout dd{font-size:1.7rem}
+.projection .bench-label{font-size:19px}
+[hidden]{display:none!important}
+@media(max-width:1050px){.workspace{grid-template-columns:minmax(0,1fr) minmax(225px,30%)}.controls{grid-template-columns:repeat(auto-fit,minmax(121px,1fr))}}
+@media(max-width:760px){.workspace,.notebook-grid{grid-template-columns:1fr}.observations{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.observations>.section-head,#imageType{grid-column:1/-1}.monitor{align-self:center}.screen-status{grid-column:1/-1}.bench-label{font-size:19px}.toolbar{justify-content:flex-start}.title{margin-bottom:12px}}
+@media(max-width:440px){main.wrap{padding-block-start:15px}.top .wrap{gap:2px}.top button{padding-inline:8px}.observations{gap:9px;padding:10px}.segment button{padding-inline:7px}.toolbar{gap:5px;padding:7px}.bench-caption,.quick-focus{padding-inline:8px}.readout>div{padding:5px}.readout dd{font-size:.99rem}.bench-graphic .bench-label{font-size:28px}.bench-graphic .ruler-tick-label,.bench-graphic .focal-label{font-size:19px}.projection .readout dd{font-size:1.1rem}.bench-graphic .ruler-tick-label.minor,.bench-graphic .ruler-tick-label.unit-tick{display:none}.study .segment{flex-wrap:wrap}.study .segment button{flex:1}.chart-tools label{width:100%}.chart-tools select{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="home" href="index.html"><span class="brand" aria-hidden="true">◈</span><span data-t="home"></span></a>
+  <div class="actions">
+    <button id="language" type="button" aria-label="English / 繁體中文">English</button>
+    <button id="projection" type="button" aria-pressed="false" data-t="projection"></button>
+    <button id="fullscreen" type="button" data-t="fullscreen"></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="title"><div>
+    <p class="level" data-t="level"></p>
+    <h1 data-t="title"></h1>
+    <p class="subtitle" data-t="subtitle"></p>
+  </div></div>
+  <div class="workspace">
+    <section class="panel bench" aria-labelledby="benchTitle">
+      <div class="toolbar">
+        <h2 id="benchTitle" data-t="bench"></h2>
+        <div class="lineup">
+          <div class="segment" role="group" data-a="lensType">
+            <button type="button" data-lens="convex" data-t="convex"></button>
+            <button type="button" data-lens="concave" data-t="concave"></button>
+          </div>
+          <div class="segment" role="group" data-a="view">
+            <button type="button" data-view="lab" data-t="lab"></button>
+            <button type="button" data-view="trace" data-t="trace"></button>
+          </div>
+        </div>
+      </div>
+      <svg id="bench" class="bench-graphic" viewBox="0 0 960 394" role="group" aria-labelledby="svgTitle" aria-describedby="svgHelp">
+        <title id="svgTitle" data-t="bench"></title><desc id="svgHelp" data-t="dragHelp"></desc>
+        <defs>
+          <linearGradient id="metal" x2="1" y2="0"><stop stop-color="#394c62"/><stop offset=".37" stop-color="#bcc8d5"/><stop offset=".61" stop-color="#71889e"/><stop offset="1" stop-color="#25384e"/></linearGradient>
+          <linearGradient id="rail" x2="0" y2="1"><stop stop-color="#657b93"/><stop offset=".18" stop-color="#2f475e"/><stop offset=".62" stop-color="#17283b"/><stop offset="1" stop-color="#0e1928"/></linearGradient>
+          <linearGradient id="paper"><stop stop-color="#f1eee3"/><stop offset="1" stop-color="#b9c6cc"/></linearGradient>
+          <linearGradient id="wax"><stop stop-color="#946b36"/><stop offset=".34" stop-color="#fbe4a0"/><stop offset=".66" stop-color="#ecd197"/><stop offset="1" stop-color="#907047"/></linearGradient>
+          <linearGradient id="glass"><stop stop-color="#9be7ff" stop-opacity=".66"/><stop offset=".24" stop-color="#62c4ef" stop-opacity=".18"/><stop offset=".65" stop-color="#65bdeb" stop-opacity=".09"/><stop offset="1" stop-color="#a9eeff" stop-opacity=".77"/></linearGradient>
+          <linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ffe999"/><stop offset=".68" stop-color="#ffb947"/><stop offset="1" stop-color="#e67538"/></linearGradient>
+          <radialGradient id="light"><stop stop-color="#ffd58a" stop-opacity=".44"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="workLight" cx=".48" cy=".64" r=".72"><stop stop-color="#4f80a5" stop-opacity=".17"/><stop offset="1" stop-color="#162031" stop-opacity="0"/></radialGradient>
+          <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" class="grid-line" opacity=".48"/></pattern>
+          <clipPath id="opticsClip"><rect x="40" y="32" width="880" height="257"/></clipPath>
+          <clipPath id="screenClip"><rect x="12" y="12" width="276" height="150" rx="5"/></clipPath>
+          <filter id="soften" x="-140%" y="-140%" width="380%" height="380%"><feGaussianBlur id="blur" stdDeviation="0"/></filter>
+          <g id="candleArt">
+            <path d="M-8-1V-32Q-8-36 0-36T8-32V-1Z" fill="url(#wax)" stroke="#86673f" stroke-width=".65"/>
+            <ellipse cy="-33" rx="8" ry="2.5" fill="#f1d494"/>
+            <path d="M0-32v-7" stroke="#433527" stroke-width="1.9"/>
+            <path d="M0-40C-10-41-6-51 0-55C0-50 9-46 4-42Q2-39 0-40Z" fill="url(#flame)"/>
+            <path d="M0-41Q-4-43 0-48Q4-43 0-41Z" fill="#fff1a6"/>
+          </g>
+          <g id="stand">
+            <rect x="-5" y="0" width="10" height="75" rx="2" fill="url(#metal)"/>
+            <path d="M-3 8V67" stroke="#dce6ed" opacity=".47"/>
+            <rect x="-17" y="70" width="34" height="12" rx="3" fill="#536b83" stroke="#8197ae"/>
+            <rect x="-25" y="80" width="50" height="10" rx="3" fill="url(#rail)" stroke="#50657b"/>
+            <circle cy="76" r="3" fill="#b2bfcd"/>
+          </g>
+        </defs>
+        <rect x="39" y="29" width="882" height="262" rx="12" fill="url(#workLight)"/>
+        <rect x="39" y="29" width="882" height="262" rx="12" fill="url(#grid)" class="grid-line" stroke-width="1"/>
+        <path d="M40 198H920" id="axis" class="axis" stroke-dasharray="6 5"/>
+        <g id="focusMarks"></g>
+        <g id="rays" clip-path="url(#opticsClip)"></g>
+        <g id="imageArrow" clip-path="url(#opticsClip)"></g>
+        <path d="M26 295H934L951 309H9Z" fill="#4c6077" stroke="#8a9bb0"/>
+        <path d="M9 309H951V353H9Z" fill="url(#rail)" stroke="#4c6077"/>
+        <path d="M22 316H938M22 345H938" stroke="#7b90a7" opacity=".44"/>
+        <path d="M44 353H103V361H44ZM857 353H916V361H857Z" fill="#425a72"/>
+        <g id="ruler"></g>
+        <g id="object" class="instrument" tabindex="0" role="slider" aria-orientation="horizontal">
+          <rect class="focus-outline" x="-27" y="87" width="54" height="214" rx="8" fill="none"/>
+          <use class="lab-detail" href="#stand" y="208"/>
+          <path class="lab-detail" d="M-5 197H5V210H-5Z" fill="url(#metal)"/>
+          <ellipse class="lab-detail" cy="199" rx="13" ry="3" fill="url(#metal)"/>
+          <circle id="halo" class="lab-detail" r="33" fill="url(#light)"/>
+          <use id="objectArt" class="lab-detail" href="#candleArt"/>
+          <g id="objectArrow"></g>
+          <rect class="hit" x="-25" y="82" width="50" height="222"/>
+        </g>
+        <g id="lens" class="instrument" tabindex="0" role="slider" aria-orientation="horizontal">
+          <rect class="focus-outline" x="-28" y="99" width="56" height="203" rx="8" fill="none"/>
+          <use class="lab-detail" href="#stand" y="208"/>
+          <path class="lab-detail" d="M-12 232Q0 245 12 232L8 250H-8Z" fill="url(#metal)" stroke="#8aa0b4"/>
+          <path id="glassShape" class="lab-detail" fill="url(#glass)" stroke="#83d6f4" stroke-width="2"/>
+          <path id="glassShine" class="lab-detail" fill="none" stroke="#dcf7ff" stroke-opacity=".66" stroke-width="1.7"/>
+          <g id="lensSymbol"></g>
+          <rect class="hit" x="-26" y="96" width="52" height="209"/>
+        </g>
+        <g id="screen" class="instrument" tabindex="0" role="slider" aria-orientation="horizontal">
+          <rect class="focus-outline" x="-25" y="103" width="50" height="199" rx="8" fill="none"/>
+          <use class="lab-detail" href="#stand" y="208"/>
+          <path class="lab-detail" d="M-6 117L16 110V261L-6 270Z" fill="url(#paper)" stroke="#a5b3c0" stroke-width="2"/>
+          <path class="lab-detail" d="M16 110L23 114V264L16 261Z" fill="#64778a" stroke="#8598a8"/>
+          <path class="lab-detail" d="M-6 117V270M-2 120V264" stroke="#f6f1dc" stroke-opacity=".64"/>
+          <path id="screenSymbol" d="M0 112V278" stroke="var(--violet)" stroke-width="3"/>
+          <rect class="hit" x="-22" y="100" width="51" height="205"/>
+        </g>
+        <g id="benchLabels" pointer-events="none"></g>
+      </svg>
+      <div class="quick-focus">
+        <label for="quickScreen" data-t="quickFocus"></label>
+        <input id="quickScreen" type="range" step=".1" data-a="screenPos">
+        <output id="quickValue" for="quickScreen"></output>
+      </div>
+      <div class="bench-caption">
+        <span data-t="dragHelp"></span>
+        <div id="rayKey" class="ray-key" hidden>
+          <span class="keyline object-color" data-t="parallel"></span>
+          <span class="keyline lens-color" data-t="centre"></span>
+          <span class="keyline screen-color" data-t="focalRay"></span>
+          <span class="keyline dashed" data-t="backward"></span>
+        </div>
+      </div>
+    </section>
+    <aside class="panel observations" aria-labelledby="monitorTitle">
+      <div class="section-head"><h2 id="monitorTitle" data-t="monitor"></h2><small data-t="approx"></small></div>
+      <svg class="monitor" viewBox="0 0 300 174" role="img" aria-labelledby="screenTitle">
+        <title id="screenTitle"></title>
+        <rect x="9" y="9" width="282" height="156" rx="8" fill="#516276" stroke="#788b9f" stroke-width="2"/>
+        <rect x="12" y="12" width="276" height="150" rx="5" fill="#272a30"/>
+        <g clip-path="url(#screenClip)">
+          <path d="M12 87H288M150 12V162" stroke="#a8b3c1" stroke-opacity=".36" stroke-dasharray="4 5"/>
+          <ellipse id="screenLight" cx="150" cy="87" rx="25" ry="27" fill="url(#light)"/>
+          <g filter="url(#soften)"><use id="screenImage" href="#candleArt"/></g>
+        </g>
+        <circle cx="19" cy="19" r="1.4" fill="#94a7bb"/><circle cx="281" cy="19" r="1.4" fill="#94a7bb"/>
+        <circle cx="19" cy="155" r="1.4" fill="#94a7bb"/><circle cx="281" cy="155" r="1.4" fill="#94a7bb"/>
+      </svg>
+      <dl class="readout">
+        <div><dt data-t="u"></dt><dd id="u" class="object-color"></dd></div>
+        <div><dt data-t="v"></dt><dd id="v" class="image-color"></dd></div>
+        <div><dt data-t="f"></dt><dd id="f" class="lens-color"></dd></div>
+        <div><dt data-t="m"></dt><dd id="m" class="image-color"></dd></div>
+      </dl>
+      <div id="screenStatus" class="screen-status"><strong id="screenMessage" role="status"></strong><span id="screenDetail"></span></div>
+      <p id="imageType"></p>
+    </aside>
+  </div>
+  <section class="panel work-controls" aria-labelledby="controlTitle">
+    <div class="section-head"><h2 id="controlTitle" data-t="settings"></h2><button id="reset" type="button" data-t="reset"></button></div>
+    <div id="controls" class="controls"></div>
+    <div class="lineup detailbar">
+      <label><span data-t="preset"></span>
+        <select id="preset"></select>
+      </label>
+      <div class="actions">
+        <label><input id="showAxis" type="checkbox" checked><span data-t="axis"></span></label>
+        <label><input id="showRuler" type="checkbox" checked><span data-t="ruler"></span></label>
+        <label><input id="showFoci" type="checkbox" checked><span data-t="foci"></span></label>
+        <label><input id="showBack" type="checkbox" checked><span data-t="backward"></span></label>
+      </div>
+    </div>
+  </section>
+  <section class="panel study secondary" aria-labelledby="studyTitle">
+    <h2 id="studyTitle" data-t="guide"></h2>
+    <div class="segment" role="group" data-a="guide">
+      <button type="button" data-mode="observe" data-t="observe"></button>
+      <button type="button" data-mode="explore" data-t="explore"></button>
+      <button type="button" data-mode="explain" data-t="explain"></button>
+      <button type="button" data-mode="experiment" data-t="experiment"></button>
+      <button type="button" data-mode="challenge" data-t="challenge"></button>
+    </div>
+    <div id="guideContent"></div>
+  </section>
+  <details id="notebook" class="panel notebook secondary">
+    <summary data-t="notebook"></summary>
+    <div class="actions">
+      <button id="record" type="button" class="primary" data-t="record"></button>
+      <button id="export" type="button" data-t="export"></button>
+      <button id="clear" type="button" data-t="clear"></button>
+    </div>
+    <p class="note" data-t="dataNote"></p>
+    <p id="dataStatus" role="status"></p>
+    <div class="notebook-grid">
+      <div class="table-scroll" tabindex="0" data-a="notebook">
+        <table>
+          <thead><tr><th scope="col">#</th><th scope="col">f (cm)</th><th scope="col">u (cm)</th><th scope="col" data-t="predV"></th><th scope="col" data-t="measV"></th><th scope="col" data-t="screenD"></th><th scope="col">m</th><th scope="col" data-t="remove"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="lineup chart-tools">
+          <label><span data-t="graphSource"></span><select id="graphSource"></select></label>
+          <label><span data-t="graphF"></span><select id="graphF"></select></label>
+        </div>
+        <svg id="chart" class="chart" viewBox="0 0 450 258" role="img" data-a="graph"></svg>
+        <p id="fit" class="note"></p>
+      </div>
+    </div>
+  </details>
+  <p class="note" data-t="assumptions"></p>
+  <p id="fullscreenStatus" role="status" class="note"></p>
+</main>
+<script>
+"use strict";
+
+// Coordinates and lens calculations use centimetres throughout. Thin-lens
+// refraction acts on ray slope at x = 0, with light travelling to the right.
+const model = (() => {
+  const apertureRadius = 14;
+  function image(u, f, h) {
+    if (Math.abs(u - f) <= 1e-9 * Math.max(u, Math.abs(f))) {
+      return { type: "infinity", v: null, m: null, height: null };
+    }
+    const v = u * f / (u - f);
+    const m = -v / u;
+    return { type: v > 0 ? "real" : "virtual", v, m, height: m * h };
+  }
+  function rays(u, f, h) {
+    const definitions = [
+      { key: "parallel", atLens: h, incoming: 0 },
+      { key: "centre", atLens: 0, incoming: -h / u }
+    ];
+    if (Math.abs(u - f) > 1e-9 * Math.max(u, Math.abs(f))) {
+      const incoming = -h / (u - f);
+      definitions.push({ key: "focalRay", atLens: incoming * f, incoming });
+    }
+    return definitions.map((ray) => ({ ...ray, outgoing: ray.incoming - ray.atLens / f }));
+  }
+  function screen(u, f, h, distance) {
+    const result = image(u, f, h);
+    const circle = 2 * apertureRadius * Math.abs(1 - distance * (1 / f - 1 / u));
+    return { ...result, circle, focused: result.type === "real" && circle <= 1, projectedHeight: -distance * h / u };
+  }
+  function fit(points) {
+    if (points.length < 2) return null;
+    const n = points.length;
+    const meanX = points.reduce((sum, p) => sum + p.x, 0) / n;
+    const meanY = points.reduce((sum, p) => sum + p.y, 0) / n;
+    const variance = points.reduce((sum, p) => sum + (p.x - meanX) ** 2, 0);
+    if (variance <= 1e-14) return null;
+    const slope = points.reduce((sum, p) => sum + (p.x - meanX) * (p.y - meanY), 0) / variance;
+    return { slope, intercept: meanY - slope * meanX };
+  }
+  return { image, rays, screen, fit };
+})();
+
+const L = {
+  home:["物理實驗室","Physics Lab"], level:["HKDSE · 中四物理","HKDSE · S4 PHYSICS"],
+  title:["凸透鏡與凹透鏡虛擬光學實驗室","Convex & Concave Lens Lab"],
+  subtitle:["沿光具座移動光屏，找出清晰的燭焰實像。","Move the screen along the optical bench to find a sharp image of the candle."],
+  projection:["投影","Project"], fullscreen:["全螢幕","Full screen"], exitFull:["離開全螢幕","Exit full screen"],
+  fullUnavailable:["目前瀏覽器無法進入全螢幕，可繼續用投影模式。","Full screen is unavailable. Projection mode still works."],
+  bench:["光具座","Optical bench"], lensType:["透鏡類型","Lens type"], convex:["凸透鏡","Convex"], concave:["凹透鏡","Concave"],
+  view:["實驗視圖","Experiment view"], lab:["仿真實驗","Lab view"], trace:["光線追跡","Ray tracing"],
+  dragHelp:["拖動器材，或按方向鍵微調。刻度以 cm 顯示。","Drag an instrument or use arrow keys to adjust. Scale in cm."],
+  parallel:["平行入射光線","Parallel ray"], centre:["光心光線","Centre ray"], focalRay:["焦點光線","Focal ray"], backward:["反向延長線","Back extensions"],
+  monitor:["光屏近景","Screen close-up"], approx:["失焦示意","Defocus approximation"], settings:["器材設定","Instrument settings"], reset:["重設器材","Reset instruments"],
+  object:["蠟燭","Candle"], lens:["透鏡","Lens"], screen:["光屏","Screen"], objectPos:["蠟燭位置 xₒ","Candle position xₒ"],
+  lensPos:["透鏡位置 xₗ","Lens position xₗ"], screenPos:["光屏位置 xₛ","Screen position xₛ"], focalSize:["焦距大小 |f|","Focal length |f|"], height:["物高 hₒ","Object height hₒ"],
+  u:["物距 u","Object distance u"], v:["預測像距 v","Predicted distance v"], f:["焦距 f","Focal length f"], m:["放大率 m","Magnification m"],
+  preset:["示範設定","Preset"], custom:["自選設定","Custom"], beyond:["凸透鏡 · u > 2f","Convex · u > 2f"], double:["凸透鏡 · u = 2f","Convex · u = 2f"],
+  between:["凸透鏡 · f < u < 2f","Convex · f < u < 2f"], atF:["凸透鏡 · u = f","Convex · u = f"], inside:["凸透鏡 · u < f","Convex · u < f"],
+  concavePreset:["凹透鏡 · u = 2|f|","Concave · u = 2|f|"],
+  axis:["主軸","Principal axis"], ruler:["刻度","Ruler"], foci:["F／2F","F / 2F"],
+  focused:["清晰實像","Sharp real image"], blurred:["光屏未對焦","Screen out of focus"], virtualScreen:["光屏上不能直接形成清晰虛像","A virtual image cannot be brought into focus on the screen"],
+  parallelScreen:["出射光線平行","Emerging rays are parallel"], focusOutside:["清晰位置超出光具座","The image plane lies beyond the bench"],
+  quickFocus:["移動光屏","Move screen"], screenDist:["屏距","Screen distance"], blurCircle:["模糊圈直徑","Blur-circle diameter"],
+  real:["倒立實像","Inverted real image"], virtual:["正立虛像","Upright virtual image"], infinity:["沒有有限距離的像","No image at a finite distance"],
+  smaller:["縮小","Diminished"], same:["等大","Same size"], larger:["放大","Magnified"], outOfView:["圖中看不到完整的像","Image extends beyond the diagram"],
+  guide:["學習指引","Learning guide"], observe:["觀察","Observe"], explore:["探索","Explore"], explain:["解釋","Explain"], experiment:["實驗","Experiment"], challenge:["挑戰","Challenge"],
+  observeText:["移動紫色光屏，觀察倒立的燭焰何時最清晰。試試把光屏移過清晰位置，再移回來。","Move the violet screen and watch when the inverted candle becomes sharpest. Pass through the sharp position, then move back."],
+  exploreText:["固定焦距和透鏡位置，只改變蠟燭位置。把蠟燭移過 2F 和 F，對比像的大小、方向，以及能否在光屏上對焦。","Keep the lens and focal length fixed. Move the candle past 2F and F and compare image size, orientation and whether the screen can focus it."],
+  explainText:["光線由左至右。u 是正的，凸透鏡 f > 0，凹透鏡 f < 0。實像 v > 0，虛像 v < 0。m 的負號代表倒立。","Light travels left to right. u is positive, f > 0 for convex and f < 0 for concave. A real image has v > 0 and a virtual image v < 0. Negative m means inverted."],
+  explainFocal:["物件在焦點時，出射光線互相平行，有限像距和放大率並不適用。","With the object at the focus, emerging rays are parallel. Finite image distance and magnification do not apply."],
+  experiment1:["選凸透鏡並固定焦距。改變蠟燭位置，保持物距大於焦距。","Select a convex lens and keep its focal length fixed. Change the candle position, keeping the object distance larger than the focal length."],
+  experiment2:["移動光屏找像。光屏清晰時，開啟實驗記錄並記下物距和屏距。","Move the screen to focus the image. When sharp, open the notebook and record the object and screen distances."],
+  experiment3:["重複至少三次。用量度值繪畫 1/v 對 1/u 圖，從縱截距估計焦距。","Repeat at least three times. Plot 1/v against 1/u using measured values and estimate focal length from the vertical intercept."],
+  question:["預測題","Prediction"], checkAnswer:["檢查預測","Check prediction"], trySetup:["套用設定","Apply setup"],
+  correct:["預測正確。","Correct prediction."], incorrect:["試試實驗，然後再預測。","Try the experiment and predict again."],
+  q0:["凸透鏡的物距等於 2f。像與物件相比有多大？","For a convex lens at u = 2f, how large is the image compared with the object?"],
+  q1:["凸透鏡的物距短於 f。能否在光屏上找到清晰像？","For a convex lens with u shorter than f, can the screen show a sharp image?"],
+  q2:["凹透鏡的虛像位於哪一邊？","Which side of a concave lens contains the virtual image?"],
+  yes:["可以","Yes"], no:["不可以","No"], objectSide:["蠟燭的一邊","On the candle side"], screenSide:["光屏的一邊","On the screen side"],
+  a0:["此時 v = u，m = −1，所以像等大並倒立。","Here v = u and m = −1, so the image is the same size and inverted."],
+  a1:["出射光線的反向延長線在物件一側相交，形成虛像。","The backward extensions meet on the object side, forming a virtual image."],
+  a2:["凹透鏡令光線發散，延長線在蠟燭和透鏡之間相交。","The concave lens spreads the rays. Their extensions meet between the candle and lens."],
+  notebook:["實驗記錄與圖表","Notebook & graph"], record:["記錄本次讀數","Record reading"], export:["匯出 CSV","Export CSV"], clear:["清空記錄","Clear records"],
+  predV:["預測 v (cm)","Predicted v (cm)"], measV:["量度 v (cm)","Measured v (cm)"], screenD:["屏距 (cm)","Screen distance (cm)"],
+  remove:["刪除","Delete"], recorded:["已記錄。","Reading recorded."], deleted:["已刪除讀數。","Reading deleted."],
+  clearPrompt:["清空本次實驗的所有讀數？","Clear all readings from this session?"], cleared:["已清空。","Records cleared."],
+  empty:["尚未記錄讀數。","No readings recorded."], graph:["倒數像距對倒數物距圖","Reciprocal image distance against reciprocal object distance"],
+  graphSource:["圖表數據","Plot data"], graphF:["有號焦距","Signed focal length"], modelData:["模型預測（有號）","Model predictions (signed)"],
+  measuredData:["清晰光屏量度","Focused screen measurements"],
+  graphEmpty:["記錄有限像距後，數據點會顯示於此。","Record a finite image distance to plot a point here."],
+  fitPending:["至少需要兩個不同物距才可擬合。","A fit needs at least two distinct object distances."],
+  fitLine:["擬合斜率","Fit slope"], intercept:["縱截距","Vertical intercept"], estimate:["估計焦距","Estimated focal length"],
+  dataNote:["預測像距保留正負號。只有清晰實像才把屏距記作量度像距；虛像及焦點狀態仍可記錄。請在關閉實驗室前匯出。","Predicted image distance is signed. Screen distance counts as a measured image distance only for a sharp real image. Virtual and focal cases can still be recorded. Export readings before closing the lab."],
+  assumptions:["理想薄透鏡、近軸光線、均勻介質；忽略像差及衍射。玻璃厚度、支架及光屏近景為示意。光線圖採理想無限口徑；光屏示意用直徑 28 cm 口徑，模糊圈不超過 1 cm 視為清晰。","Ideal thin lens, paraxial rays and uniform medium; aberration and diffraction are omitted. Glass thickness, hardware and the screen close-up are illustrative. The ray diagram assumes unlimited aperture. The screen approximation uses a 28 cm aperture and treats a blur circle at most 1 cm across as sharp."]
+};
+
+const $ = (id) => document.getElementById(id);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const initial = { object: 26, lens: 68, screen: 120, f: 20, height: 10, kind: "convex", view: "lab" };
+const state = { ...initial };
+const limits = {
+  object: () => [0, state.lens - 5],
+  lens: () => [Math.max(25, state.object + 5), Math.min(110, state.screen - 5)],
+  screen: () => [state.lens + 5, 160],
+  f: () => [10, 30],
+  height: () => [4, 14]
+};
+const controls = { object:"objectPos", lens:"lensPos", screen:"screenPos", f:"focalSize", height:"height" };
+const step = .1;
+const bounds = (key) => limits[key]().map((value) => Math.round(value * 10) / 10);
+const presets = { beyond:[60,"convex"], double:[40,"convex"], between:[30,"convex"], atF:[20,"convex"], inside:[10,"convex"], concavePreset:[40,"concave"] };
+const challenges = [
+  { key:"q0", options:["smaller","same","larger"], correct:1, preset:"double", answer:"a0" },
+  { key:"q1", options:["yes","no"], correct:1, preset:"inside", answer:"a1" },
+  { key:"q2", options:["objectSide","screenSide"], correct:0, preset:"concavePreset", answer:"a2" }
+];
+const records = [];
+let nextRecordId = 1;
+let language = 0;
+let mode = "observe";
+let currentPreset = "custom";
+let question = 0;
+let selection = null;
+let checked = false;
+let dataMessage = "";
+let graphSource = "modelData";
+let graphFocus = "";
+let fullscreenError = false;
+const t = (key) => L[key][language];
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const fmt = (n, digits = 1) => n === null ? "—" : (Math.abs(n) < .5 * 10 ** -digits ? 0 : n).toFixed(digits);
+const signedF = () => state.kind === "convex" ? state.f : -state.f;
+const distances = () => ({ u: state.lens - state.object, d: state.screen - state.lens, f: signedF() });
+const metric = (n) => n === null ? "—" : fmt(n) + " cm";
+const signedMetric = (n) => n === null ? "—" : (n > 0 ? "+" : "") + metric(n);
+
+function setValue(key, value) {
+  if (!Number.isFinite(value)) return;
+  const [min, max] = bounds(key);
+  state[key] = clamp(Math.round(value * 10) / 10, min, max);
+  currentPreset = "custom";
+  render();
+}
+
+function setPreset(name) {
+  currentPreset = name;
+  if (name !== "custom") {
+    const [u, kind] = presets[name];
+    Object.assign(state, { ...initial, object: initial.lens - u, kind, view: state.view });
+  }
+  render();
+}
+
+const SCALE = 5.5;
+const AXIS_Y = 198;
+const xAt = (position) => 40 + position * SCALE;
+const yAt = (height) => AXIS_Y - height * SCALE;
+const svgLine = (x1, y1, x2, y2, attributes = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${attributes}/>`;
+const svgText = (x, y, text, attributes = "") => `<text x="${x}" y="${y}" ${attributes}>${text}</text>`;
+
+function drawRuler() {
+  $("ruler").innerHTML = Array.from({length:161}, (_, i) => {
+    const x = xAt(i);
+    const major = i % 10 === 0;
+    const tick = svgLine(x, 319, x, major ? 331 : i % 5 === 0 ? 327 : 324, 'stroke="#c4d2e1"');
+    const tickClass = i % 20 ? "ruler-tick-label minor" : "ruler-tick-label";
+    return tick + (major ? svgText(x, 343, i, `class="${tickClass}" text-anchor="middle" fill="#e3edf7" font-size="11"`) : "");
+  }).join("") + svgText(939, 343, "cm", 'class="ruler-tick-label unit-tick" text-anchor="middle" fill="#e3edf7" font-size="9"');
+}
+
+function drawFoci() {
+  const distance = state.f;
+  $("focusMarks").innerHTML = [-2,-1,1,2].map((factor) => {
+    const x = xAt(state.lens + factor * distance);
+    if (x < 40 || x > 920) return "";
+    const label = Math.abs(factor) === 2 ? "2F" : "F";
+    return svgLine(x, AXIS_Y - 6, x, AXIS_Y + 7, 'stroke="var(--cyan)" stroke-width="1.6"') +
+      svgText(x, AXIS_Y + 23, label, 'class="focal-label" text-anchor="middle" fill="var(--cyan)" font-size="13" font-weight="700"');
+  }).join("");
+}
+
+function arrow(x, from, to, color, dashed = false) {
+  const direction = Math.sign(from - to);
+  return svgLine(x, from, x, to, `stroke="${color}" stroke-width="2.8" ${dashed ? 'stroke-dasharray="5 4"' : ""}`) +
+    `<path d="M${x - 5} ${to + 8 * direction}L${x} ${to}L${x + 5} ${to + 8 * direction}" fill="none" stroke="${color}" stroke-width="2"/>`;
+}
+
+function rayArrow(x, y, slope, color) {
+  const angle = -Math.atan(slope) * 180 / Math.PI;
+  return `<path d="M-5-3L1 0L-5 3" fill="none" stroke="${color}" stroke-width="1.6" transform="translate(${x} ${y}) rotate(${angle})"/>`;
+}
+
+function drawRays(result, u, f) {
+  const lx = xAt(state.lens);
+  const ox = xAt(state.object);
+  const colors = { parallel:"var(--amber)", centre:"var(--cyan)", focalRay:"var(--violet)" };
+  $("rays").innerHTML = model.rays(u, f, state.height).map((ray) => {
+    const color = colors[ray.key];
+    const planeY = yAt(ray.atLens);
+    const outEnd = yAt(ray.atLens + ray.outgoing * (160 - state.lens));
+    const coming = svgLine(ox, yAt(state.height), lx, planeY, `class="ray" stroke="${color}"`);
+    const leaving = svgLine(lx, planeY, 920, outEnd, `class="ray" stroke="${color}"`);
+    const aimed = rayArrow((ox + lx) / 2, (yAt(state.height) + planeY) / 2, ray.incoming, color) +
+      rayArrow(lx + (920 - lx) * .25, planeY + (outEnd - planeY) * .25, ray.outgoing, color);
+    const extend = result.type === "virtual" && $("showBack").checked
+      ? svgLine(lx, planeY, xAt(Math.max(0, state.lens + result.v)), yAt(ray.atLens + ray.outgoing * Math.max(-state.lens, result.v)), `class="extension" stroke="${color}"`)
+      : "";
+    return coming + leaving + extend + aimed;
+  }).join("");
+  $("imageArrow").innerHTML = result.v !== null && xAt(state.lens + result.v) >= 40 && xAt(state.lens + result.v) <= 920
+    ? arrow(xAt(state.lens + result.v), AXIS_Y, yAt(result.height), "var(--green)", result.type === "virtual") : "";
+}
+
+function drawBench(result, u, f) {
+  const trace = state.view === "trace";
+  const convex = state.kind === "convex";
+  drawFoci();
+  for (const el of $$(".lab-detail")) el.style.display = trace ? "none" : "";
+  $("axis").style.display = $("showAxis").checked ? "" : "none";
+  $("ruler").style.display = $("showRuler").checked ? "" : "none";
+  $("focusMarks").style.display = $("showFoci").checked ? "" : "none";
+  $("rayKey").hidden = !trace;
+  $("showBack").disabled = !trace;
+  $("rays").style.display = $("imageArrow").style.display = trace ? "" : "none";
+  $("screenSymbol").style.display = trace ? "" : "none";
+  $("objectArrow").innerHTML = trace ? arrow(0, AXIS_Y, yAt(state.height), "var(--amber)") : "";
+  $("lensSymbol").innerHTML = trace
+    ? svgLine(0, 118, 0, 278, 'stroke="var(--cyan)" stroke-width="2.8"') +
+      `<path d="${convex ? "M-6 127L0 118L6 127M-6 269L0 278L6 269" : "M-6 119L0 128L6 119M-6 277L0 268L6 277"}" fill="none" stroke="var(--cyan)" stroke-width="2.4"/>` : "";
+  if (trace) drawRays(result, u, f);
+  $("glassShape").setAttribute("d", convex ? "M0 121C28 143 28 253 0 275C-28 253-28 143 0 121Z" : "M-17 121H17C4 158 4 238 17 275H-17C-4 238-4 158-17 121Z");
+  $("glassShine").setAttribute("d", convex ? "M-4 131C-17 150-20 200-12 237" : "M-12 125C-2 160-2 236-11 268");
+  $("halo").setAttribute("cy", yAt(state.height));
+  $("objectArt").setAttribute("transform", `translate(0 ${AXIS_Y}) scale(1 ${state.height / 10})`);
+  const positions = ["object","lens","screen"];
+  const colors = ["var(--amber)","var(--cyan)","var(--violet)"];
+  // Stagger close equipment labels without changing their attachment points.
+  const labelY = [23, 23, 23];
+  if (state.lens - state.object < 26 || state.screen - state.lens < 26) labelY[1] = 52;
+  if (state.screen - state.object < 26) labelY[2] = 79;
+  $("benchLabels").innerHTML = positions.map((key, i) => {
+    const x = xAt(state[key]);
+    const labelX = clamp(x, 77, 883);
+    const y = labelY[i];
+    const instrument = $(key);
+    const [min, max] = bounds(key);
+    instrument.setAttribute("transform", `translate(${x})`);
+    instrument.setAttribute("aria-label", t(controls[key]));
+    instrument.setAttribute("aria-valuemin", min);
+    instrument.setAttribute("aria-valuemax", max);
+    instrument.setAttribute("aria-valuenow", state[key]);
+    instrument.setAttribute("aria-valuetext", metric(state[key]));
+    return svgLine(labelX, y + 5, x, y + 14, `stroke="${colors[i]}" opacity=".7"`) +
+      svgText(labelX, y, t(key), `class="bench-label" text-anchor="middle" fill="${colors[i]}" font-weight="750" font-size="16"`);
+  }).join("");
+}
+
+function drawReadings(result, u, f, d) {
+  const quantity = (value, showSign = false) =>
+    `${showSign && value > 0 ? "+" : ""}${fmt(value)} <span class="unit">cm</span>`;
+  $("u").innerHTML = quantity(u);
+  $("v").innerHTML = result.v === null ? "∞" : quantity(result.v, true);
+  $("f").innerHTML = quantity(f, true);
+  $("m").textContent = fmt(result.m, 2);
+  const magnitude = Math.abs(result.m);
+  const size = Math.abs(magnitude - 1) < 1e-8 ? "same" : magnitude < 1 ? "smaller" : "larger";
+  const outOfView = result.v !== null && (state.lens + result.v < 0 || state.lens + result.v > 160 ||
+    yAt(result.height) < 32 || yAt(result.height) > 289);
+  $("imageType").textContent = t(result.type) + (result.m === null ? "" : " · " + t(size)) +
+    (outOfView && state.view === "trace" ? " · " + t("outOfView") : "");
+  const status = result.focused ? "focused" : result.type === "virtual" ? "virtualScreen" :
+    result.type === "infinity" ? "parallelScreen" : state.lens + result.v > 160 ? "focusOutside" : "blurred";
+  $("screenStatus").classList.toggle("good", result.focused);
+  const message = t(status);
+  if ($("screenMessage").textContent !== message) $("screenMessage").textContent = message;
+  $("screenTitle").textContent = t("monitor") + " · " + message;
+  $("screenDetail").textContent = t("screenDist") + " " + metric(d) + " · " + t("blurCircle") + " " + metric(result.circle);
+  const scale = Math.abs(result.projectedHeight) * 5.1 / 55;
+  const visible = result.type === "real";
+  $("screenImage").style.display = visible ? "" : "none";
+  $("screenImage").setAttribute("transform", `translate(150 87) scale(${scale} ${-scale})`);
+  $("screenImage").setAttribute("opacity", 1 / (1 + result.circle / 16));
+  $("blur").setAttribute("stdDeviation", Math.min(24, result.circle * 1.4));
+  $("screenLight").setAttribute("rx", Math.min(137, 13 + result.circle * 2.55));
+  $("screenLight").setAttribute("ry", Math.min(115, 15 + result.circle * 1.9));
+  $("screenLight").setAttribute("opacity", visible ? .54 : .95);
+}
+
+function buildControls() {
+  $("controls").innerHTML = Object.entries(controls).map(([key, label]) => `
+    <div class="control">
+      <label for="number-${key}" data-t="${label}"></label>
+      <div><input id="number-${key}" type="number" step="${step}"><span aria-hidden="true">cm</span></div>
+      <input id="range-${key}" type="range" step="${step}" aria-labelledby="number-${key}-label">
+    </div>`).join("");
+  for (const key of Object.keys(controls)) {
+    const number = $("number-" + key);
+    number.labels[0].id = number.id + "-label";
+    number.addEventListener("change", () => {
+      setValue(key, number.valueAsNumber);
+      number.value = state[key];
+    });
+    $("range-" + key).addEventListener("input", (event) => setValue(key, event.target.valueAsNumber));
+  }
+}
+
+function syncControls() {
+  for (const key of Object.keys(controls)) {
+    const [min, max] = bounds(key);
+    for (const type of ["number","range"]) {
+      const input = $(type + "-" + key);
+      input.min = min;
+      input.max = max;
+      input.value = state[key];
+      input.setAttribute("aria-valuetext", metric(state[key]));
+    }
+  }
+  $$("[data-lens]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.lens === state.kind));
+  $$("[data-view]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === state.view));
+  $$("[data-mode]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.mode === mode));
+  $("preset").value = currentPreset;
+  const [min, max] = bounds("screen");
+  const quickScreen = $("quickScreen");
+  quickScreen.min = min;
+  quickScreen.max = max;
+  quickScreen.value = state.screen;
+  quickScreen.setAttribute("aria-valuetext", metric(state.screen));
+  $("quickValue").textContent = metric(state.screen - state.lens);
+}
+
+function renderGuide(result, u, f) {
+  const guide = $("guideContent");
+  if (mode === "challenge") {
+    if (guide.dataset.mode === mode) return;
+    drawChallenge();
+  } else if (mode === "observe" || mode === "explore") {
+    guide.innerHTML = `<p>${t(mode + "Text")}</p>`;
+  } else if (mode === "experiment") {
+    guide.innerHTML = `<ol><li>${t("experiment1")}</li><li>${t("experiment2")}</li><li>${t("experiment3")}</li></ol>`;
+  } else {
+    const substitution = result.v === null ? t("explainFocal") :
+      `1/(${fmt(f)} cm) = 1/(${fmt(u)} cm) + 1/(${fmt(result.v)} cm)<br>m = −(${fmt(result.v)})/${fmt(u)} = ${fmt(result.m, 2)}`;
+    guide.innerHTML = `<p>${t("explainText")}</p><p class="equation">1/f = 1/u + 1/v · m = −v/u · hᵢ = mhₒ<br>${substitution}</p>`;
+  }
+  guide.dataset.mode = mode;
+}
+
+function drawChallenge() {
+  const item = challenges[question];
+  $("guideContent").innerHTML = `
+    <label>${t("question")} <select id="question">${challenges.map((_, i) =>
+      `<option value="${i}" ${i === question ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>
+    <fieldset><legend>${t(item.key)}</legend>
+      ${item.options.map((key, i) => `<label><input type="radio" name="prediction" value="${i}" ${selection === i ? "checked" : ""}>${t(key)}</label>`).join("")}
+    </fieldset>
+    <div class="actions"><button id="checkPrediction" type="button" ${selection === null ? "disabled" : ""}>${t("checkAnswer")}</button>
+      <button id="challengeSetup" type="button" ${!checked ? "disabled" : ""}>${t("trySetup")}</button>
+    </div>
+    <p id="answer" role="status"></p>`;
+  if (checked) $("answer").textContent = t(selection === item.correct ? "correct" : "incorrect") + " " + t(item.answer);
+  $("question").addEventListener("change", (event) => {
+    question = Number(event.target.value);
+    selection = null;
+    checked = false;
+    drawChallenge();
+    $("question").focus();
+  });
+  $$('input[name="prediction"]').forEach((input) => input.addEventListener("change", () => {
+    selection = Number(input.value);
+    checked = false;
+    $("answer").textContent = "";
+    $("checkPrediction").disabled = false;
+    $("challengeSetup").disabled = true;
+  }));
+  $("checkPrediction").addEventListener("click", () => {
+    checked = true;
+    $("answer").textContent = t(selection === item.correct ? "correct" : "incorrect") + " " + t(item.answer);
+    $("challengeSetup").disabled = false;
+  });
+  $("challengeSetup").addEventListener("click", () => {
+    setPreset(item.preset);
+    $("benchTitle").scrollIntoView({ block:"nearest" });
+  });
+}
+
+function render() {
+  const { u, d, f } = distances();
+  const result = model.screen(u, f, state.height, d);
+  syncControls();
+  drawBench(result, u, f);
+  drawReadings(result, u, f, d);
+  renderGuide(result, u, f);
+}
+
+function setDataMessage(key) {
+  dataMessage = key;
+  $("dataStatus").textContent = key ? t(key) : "";
+}
+
+function renderData() {
+  $("rows").innerHTML = records.length ? records.map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${fmt(r.f)}</td><td>${fmt(r.u)}</td><td>${fmt(r.v)}</td><td>${fmt(r.measured)}</td>
+      <td>${fmt(r.d)}</td><td>${fmt(r.m, 2)}</td><td><button type="button" data-remove="${r.id}" aria-label="${t("remove")} ${i + 1}">${t("remove")}</button></td></tr>`
+  ).join("") : `<tr><td colspan="8">${t("empty")}</td></tr>`;
+  const groups = [...new Set(records.map((record) => record.f))].sort((a,b) => a-b);
+  if (!groups.includes(Number(graphFocus))) graphFocus = groups.length ? String(groups[0]) : "";
+  $("graphF").innerHTML = groups.length ? groups.map((f) => `<option value="${f}">${signedMetric(f)}</option>`).join("") : "<option>—</option>";
+  $("graphF").value = groups.length ? graphFocus : "—";
+  $("graphF").disabled = !groups.length;
+  $("graphSource").value = graphSource;
+  $("clear").disabled = $("export").disabled = records.length === 0;
+  drawChart();
+}
+
+function drawChart() {
+  const chart = $("chart");
+  const useMeasured = graphSource === "measuredData";
+  const points = records.filter((r) => r.f === Number(graphFocus)).flatMap((r) => {
+    const v = useMeasured ? r.measured : r.v;
+    return v === null ? [] : [{ x:1 / r.u, y:1 / v }];
+  });
+  const fit = model.fit(points);
+  const xMax = Math.max(.025, ...points.map((p) => p.x)) * 1.15;
+  const values = points.map((p) => p.y);
+  if (fit) values.push(fit.intercept, fit.intercept + fit.slope * xMax);
+  const yMin = Math.min(-.01, ...values) * 1.12;
+  const yMax = Math.max(.01, ...values) * 1.12;
+  const x = (value) => 67 + 360 * value / xMax;
+  const y = (value) => 207 - 179 * (value - yMin) / (yMax - yMin);
+  const grid = 'stroke="var(--border)"';
+  const axis = 'stroke="var(--axis)"';
+  const label = 'fill="currentColor" font-size="12"';
+  let guides = "";
+  for (let i = 0; i <= 4; i++) {
+    const valueX = i * xMax / 4;
+    const valueY = yMin + i * (yMax - yMin) / 4;
+    guides += svgLine(x(valueX), 28, x(valueX), 207, grid) + svgText(x(valueX), 224, fmt(valueX, 3), label + ' text-anchor="middle"');
+    guides += svgLine(67, y(valueY), 427, y(valueY), grid) + svgText(58, y(valueY) + 4, fmt(valueY, 3), label + ' text-anchor="end"');
+  }
+  chart.innerHTML = guides + svgLine(67, y(0), 427, y(0), axis) + svgLine(67, 28, 67, 207, axis) +
+    svgText(250, 246, "1/u (cm⁻¹)", label + ' text-anchor="middle"') + svgText(67, 18, "1/v (cm⁻¹)", label) +
+    (fit ? svgLine(x(0), y(fit.intercept), x(xMax), y(fit.intercept + fit.slope * xMax), 'stroke="var(--violet)" stroke-width="2" stroke-dasharray="6 4"') : "") +
+    points.map((p) => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="4.6" fill="var(--green)" stroke="var(--surface)" stroke-width="1.6"><title>1/u = ${fmt(p.x, 4)} · 1/v = ${fmt(p.y, 4)} cm⁻¹</title></circle>`).join("");
+  $("fit").textContent = !points.length ? t("graphEmpty") : !fit ? t("fitPending") :
+    `${t("fitLine")} ${fmt(fit.slope, 3)} · ${t("intercept")} ${fmt(fit.intercept, 4)} cm⁻¹ · ${t("estimate")} ${Math.abs(fit.intercept) > 1e-9 ? metric(1 / fit.intercept) : "—"}`;
+}
+
+function translate() {
+  document.documentElement.lang = language ? "en" : "zh-Hant";
+  document.title = t("title");
+  $$("[data-t]").forEach((el) => el.textContent = t(el.dataset.t));
+  $$("[data-a]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.a)));
+  $("language").textContent = language ? "繁體中文" : "English";
+  $("fullscreen").textContent = t(document.fullscreenElement ? "exitFull" : "fullscreen");
+  $("fullscreenStatus").textContent = fullscreenError ? t("fullUnavailable") : "";
+  $("preset").innerHTML = ["custom",...Object.keys(presets)].map((key) => `<option value="${key}">${t(key)}</option>`).join("");
+  $("graphSource").innerHTML = ["modelData","measuredData"].map((key) => `<option value="${key}">${t(key)}</option>`).join("");
+  $("guideContent").dataset.mode = "";
+  setDataMessage(dataMessage);
+  render();
+  renderData();
+}
+
+function bindInstruments() {
+  let drag = null;
+  const bench = $("bench");
+  const position = (event) => {
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(bench.getScreenCTM().inverse());
+    return (point.x - 40) / SCALE;
+  };
+  const keys = ["object","lens","screen"];
+  function sizeTargets() {
+    const width = Math.max(50, 44 / Math.max(bench.clientWidth / 960, .01));
+    for (const key of keys) {
+      const target = $(key).querySelector(".hit");
+      target.setAttribute("x", -width / 2);
+      target.setAttribute("width", width);
+    }
+  }
+  sizeTargets();
+  new ResizeObserver(sizeTargets).observe(bench);
+  bench.addEventListener("pointerdown", (event) => {
+    if (drag || event.button !== 0 || !event.target.closest(".instrument")) return;
+    const at = position(event);
+    const key = keys.reduce((nearest, candidate) =>
+      Math.abs(at - state[candidate]) < Math.abs(at - state[nearest]) ? candidate : nearest);
+    drag = { key, pointer: event.pointerId, offset: at - state[key] };
+    bench.setPointerCapture(event.pointerId);
+    $(key).focus({ preventScroll:true });
+    event.preventDefault();
+  });
+  for (const key of keys) {
+    $(key).addEventListener("keydown", (event) => {
+      const adjustments = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 };
+      if (event.key === "Home" || event.key === "End") {
+        setValue(key, bounds(key)[event.key === "Home" ? 0 : 1]);
+      } else if (event.key in adjustments) {
+        setValue(key, state[key] + adjustments[event.key] * (event.shiftKey ? .1 : 1));
+      } else return;
+      event.preventDefault();
+    });
+  }
+  bench.addEventListener("pointermove", (event) => {
+    if (drag?.pointer === event.pointerId) setValue(drag.key, position(event) - drag.offset);
+  });
+  for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
+    bench.addEventListener(type, (event) => { if (drag?.pointer === event.pointerId) drag = null; });
+  }
+}
+
+function bindNotebook() {
+  $("record").addEventListener("click", () => {
+    const { u, d, f } = distances();
+    const result = model.screen(u, f, state.height, d);
+    const row = { id:nextRecordId++, f, u, h:state.height, v:result.v, measured:result.focused ? d : null, d, m:result.m, type:result.type };
+    records.push(row);
+    graphFocus = String(f);
+    renderData();
+    setDataMessage("recorded");
+  });
+  $("rows").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove]");
+    if (!button) return;
+    const index = records.findIndex((record) => record.id === Number(button.dataset.remove));
+    if (index < 0) return;
+    records.splice(index, 1);
+    renderData();
+    const remaining = $$("[data-remove]");
+    (remaining[Math.min(index, remaining.length - 1)] ?? $("record")).focus();
+    setDataMessage("deleted");
+  });
+  $("clear").addEventListener("click", () => {
+    if (!confirm(t("clearPrompt"))) return;
+    records.length = 0;
+    renderData();
+    $("record").focus();
+    setDataMessage("cleared");
+  });
+  $("export").addEventListener("click", () => {
+    const rows = records.map((r) => [r.f, r.u, r.h, r.d, r.v, r.measured, r.m, r.type]
+      .map((value) => typeof value === "number" ? Number(value.toPrecision(10)) : value ?? "").join(","));
+    const csv = ["f_cm,u_cm,object_height_cm,screen_distance_cm,predicted_v_cm,measured_v_cm,magnification,image_type", ...rows].join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv, "\r\n"], {type:"text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "lens-lab-readings.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $("graphSource").addEventListener("change", (event) => {
+    graphSource = event.target.value;
+    drawChart();
+  });
+  $("graphF").addEventListener("change", (event) => {
+    graphFocus = event.target.value;
+    drawChart();
+  });
+}
+
+buildControls();
+drawRuler();
+bindInstruments();
+bindNotebook();
+$$("[data-lens]").forEach((button) => button.addEventListener("click", () => {
+  state.kind = button.dataset.lens;
+  currentPreset = "custom";
+  render();
+}));
+$$("[data-view]").forEach((button) => button.addEventListener("click", () => {
+  state.view = button.dataset.view;
+  render();
+}));
+$$("[data-mode]").forEach((button) => button.addEventListener("click", () => {
+  mode = button.dataset.mode;
+  if (mode === "explain") state.view = "trace";
+  render();
+}));
+$("quickScreen").addEventListener("input", (event) => setValue("screen", event.target.valueAsNumber));
+$("preset").addEventListener("change", (event) => setPreset(event.target.value));
+for (const key of ["showAxis","showRuler","showFoci","showBack"]) $(key).addEventListener("change", render);
+$("language").addEventListener("click", () => {
+  language = 1 - language;
+  translate();
+});
+$("reset").addEventListener("click", () => {
+  Object.assign(state, initial);
+  currentPreset = "custom";
+  mode = "observe";
+  question = 0;
+  selection = null;
+  checked = false;
+  for (const key of ["showAxis","showRuler","showFoci","showBack"]) $(key).checked = true;
+  render();
+});
+$("projection").addEventListener("click", () => {
+  const enabled = document.body.classList.toggle("projection");
+  $("projection").setAttribute("aria-pressed", String(enabled));
+});
+$("fullscreen").addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+    fullscreenError = false;
+  } catch {
+    fullscreenError = true;
+    $("fullscreenStatus").scrollIntoView({block:"nearest"});
+  }
+  $("fullscreenStatus").textContent = fullscreenError ? t("fullUnavailable") : "";
+});
+document.addEventListener("fullscreenchange", () => {
+  $("fullscreen").textContent = t(document.fullscreenElement ? "exitFull" : "fullscreen");
+});
+translate();
+</script>
+</body>
+</html>
