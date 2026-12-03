@@ -216,8 +216,9 @@ th{font-size:.83em;color:var(--muted);position:sticky;top:0;background:var(--pan
         <div id="rayKey" class="ray-key" hidden>
           <span class="keyline object-color" data-t="parallel"></span>
           <span class="keyline lens-color" data-t="centre"></span>
-          <span class="keyline screen-color" data-t="focalRay"></span>
+          <span id="focalRayKey" class="keyline screen-color" data-t="focalRay"></span>
           <span class="keyline dashed" data-t="backward"></span>
+          <span id="apertureNote" data-t="outsideAperture" hidden></span>
         </div>
       </div>
     </section>
@@ -341,7 +342,7 @@ const model = (() => {
     const slope = points.reduce((sum, p) => sum + (p.x - meanX) * (p.y - meanY), 0) / variance;
     return { slope, intercept: meanY - slope * meanX };
   }
-  return { image, rays, screen, fit };
+  return { image, rays, screen, fit, apertureRadius };
 })();
 
 const L = {
@@ -355,6 +356,7 @@ const L = {
   dragHelp:["拖動蠟燭或光屏，也可用方向鍵微調。","Drag the candle or screen, or adjust with the arrow keys."],
   fixedSetup:["透鏡固定。焦距大小和物高都是 10 cm。","Fixed lens. Focal length magnitude and object height are both 10 cm."],
   parallel:["平行入射光線","Parallel ray"], centre:["光心光線","Centre ray"], focalRay:["焦點光線","Focal ray"], backward:["反向延長線","Back extensions"],
+  outsideAperture:["焦點光線越過鏡片，圖中只畫穿過透鏡的光線。","The focal ray misses the lens. The diagram shows the rays that pass through it."],
   monitor:["光屏近景","Screen close-up"], approx:["失焦示意","Defocus approximation"], settings:["器材設定","Instrument settings"], reset:["重設器材","Reset instruments"],
   object:["蠟燭","Candle"], lens:["透鏡","Lens"], screen:["光屏","Screen"], objectPos:["蠟燭位置 xₒ","Candle position xₒ"],
   lensFixed:["固定透鏡","Fixed lens"], screenPos:["光屏位置 xₛ","Screen position xₛ"],
@@ -396,7 +398,7 @@ const L = {
   fitPending:["至少需要兩個不同物距才可擬合。","A fit needs at least two distinct object distances."],
   fitLine:["擬合斜率","Fit slope"], intercept:["縱截距","Vertical intercept"], estimate:["估計焦距","Estimated focal length"],
   dataNote:["預測像距保留正負號。只有清晰實像才把屏距記作量度像距；虛像及焦點狀態仍可記錄。請在關閉實驗室前匯出。","Predicted image distance is signed. Screen distance counts as a measured image distance only for a sharp real image. Virtual and focal cases can still be recorded. Export readings before closing the lab."],
-  assumptions:["理想薄透鏡、近軸光線、均勻介質；忽略像差及衍射。玻璃厚度、支架及光屏近景為示意。光線圖採理想無限口徑；光屏示意用直徑 28 cm 口徑，模糊圈不超過 1 cm 視為清晰。","Ideal thin lens, paraxial rays and uniform medium; aberration and diffraction are omitted. Glass thickness, hardware and the screen close-up are illustrative. The ray diagram assumes unlimited aperture. The screen approximation uses a 28 cm aperture and treats a blur circle at most 1 cm across as sharp."]
+  assumptions:["理想薄透鏡、近軸光線、均勻介質；忽略像差及衍射。玻璃厚度、支架及光屏近景為示意。光線圖和光屏示意均採用直徑 28 cm 的口徑；模糊圈不超過 1 cm 視為清晰。","Ideal thin lens, paraxial rays and uniform medium; aberration and diffraction are omitted. Glass thickness, hardware and the screen close-up are illustrative. The ray diagram and screen approximation use a 28 cm aperture. The screen approximation treats a blur circle at most 1 cm across as sharp."]
 };
 
 const $ = (id) => document.getElementById(id);
@@ -496,7 +498,11 @@ function drawRays(result, u, f) {
   const lx = xAt(LENS_POSITION);
   const ox = xAt(state.object);
   const colors = { parallel:"var(--amber)", centre:"var(--cyan)", focalRay:"var(--violet)" };
-  $("rays").innerHTML = model.rays(u, f, OBJECT_HEIGHT).map((ray) => {
+  const principalRays = model.rays(u, f, OBJECT_HEIGHT);
+  const transmitted = principalRays.filter((ray) => Math.abs(ray.atLens) <= model.apertureRadius);
+  $("apertureNote").hidden = transmitted.length === principalRays.length;
+  $("focalRayKey").hidden = !transmitted.some((ray) => ray.key === "focalRay");
+  $("rays").innerHTML = transmitted.map((ray) => {
     const color = colors[ray.key];
     const planeY = yAt(ray.atLens);
     const outEnd = yAt(ray.atLens + ray.outgoing * (160 - LENS_POSITION));
